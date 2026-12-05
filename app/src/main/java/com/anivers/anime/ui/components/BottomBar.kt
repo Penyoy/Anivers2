@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -49,8 +50,8 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.anivers.anime.data.repository.FirestoreRepository
 import com.anivers.anime.ui.theme.Accent
-import com.anivers.anime.ui.theme.BgBlack
 import com.anivers.anime.ui.theme.Hairline
+import com.anivers.anime.ui.theme.SignalGreen
 import com.anivers.anime.ui.theme.SurfacePanel
 import com.anivers.anime.ui.theme.TextMuted
 
@@ -74,10 +75,7 @@ fun BottomBar(navController: NavController) {
     val currentRoute = navBackStack?.destination?.route ?: "home"
 
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -87,21 +85,22 @@ fun BottomBar(navController: NavController) {
                 .background(SurfacePanel.copy(alpha = 0.96f))
                 .border(1.dp, Hairline, RoundedCornerShape(22.dp))
         ) {
-            // faint illuminated top edge
+            // neutral illuminated edge with a trace of green at the centre
             Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(
-                        androidx.compose.ui.graphics.Brush.horizontalGradient(
-                            listOf(Color.Transparent, Accent.copy(alpha = 0.28f), Color.Transparent)
+                Modifier.fillMaxWidth().height(1.dp).background(
+                    Brush.horizontalGradient(
+                        listOf(
+                            Color.Transparent,
+                            Color(0x14FFFFFF),
+                            SignalGreen.copy(alpha = 0.22f),
+                            Color(0x14FFFFFF),
+                            Color.Transparent
                         )
                     )
+                )
             )
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 6.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.SpaceAround,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -160,8 +159,7 @@ private fun BottomGlassItem(
                 .scale(scale)
                 .size(36.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(if (selected) Accent.copy(alpha = 0.12f) else Color.Transparent)
-                .then(if (!selected) Modifier.border(1.dp, Color.Transparent, RoundedCornerShape(12.dp)) else Modifier),
+                .background(if (selected) Color(0x1AFFFFFF) else Color.Transparent),
             contentAlignment = Alignment.Center
         ) {
             BadgedBox(
@@ -187,6 +185,7 @@ private fun BottomGlassItem(
             letterSpacing = 0.2.sp
         )
         Spacer(Modifier.height(if (selected) 1.dp else 4.dp))
-        Box(modifier = Modifier.size(3.dp).clip(CircleShape).background(if (selected) Accent else BgBlack))
+        // the only green in the navigation: a tiny selected-state dot
+        Box(modifier = Modifier.size(3.dp).clip(CircleShape).background(if (selected) SignalGreen else Color.Transparent))
     }
 }

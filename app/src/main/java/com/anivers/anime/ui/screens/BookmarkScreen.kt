@@ -104,7 +104,7 @@ fun BookmarkScreen(onAnimeClick: (String) -> Unit) {
                             unfocusedContainerColor = Color.Transparent,
                             focusedTextColor = Color.White,
                             unfocusedTextColor = Color.White,
-                            focusedBorderColor = Color(0x3300E58C),
+                            focusedBorderColor = Color(0x14FFFFFF),
                             unfocusedBorderColor = GlassBorder
                         ),
                         shape = RoundedCornerShape(50.dp),
@@ -115,7 +115,7 @@ fun BookmarkScreen(onAnimeClick: (String) -> Unit) {
                         OutlinedButton(onClick = { expanded = true }, shape = RoundedCornerShape(50.dp), border = androidx.compose.foundation.BorderStroke(1.dp, GlassBorder)) {
                             Text(sort, color = Color(0xFFAEB2C7), fontSize = 11.sp)
                         }
-                        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = Color(0xFF121815)) {
+                        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = Color(0xFF151515)) {
                             DropdownMenuItem(text = { Text("Terbaru", color = Color.White) }, onClick = { sort = "newest"; expanded = false })
                             DropdownMenuItem(text = { Text("Terlama", color = Color.White) }, onClick = { sort = "oldest"; expanded = false })
                             DropdownMenuItem(text = { Text("A-Z", color = Color.White) }, onClick = { sort = "az"; expanded = false })

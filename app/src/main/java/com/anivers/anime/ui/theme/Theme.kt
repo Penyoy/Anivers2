@@ -12,67 +12,60 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.anivers.anime.R
 
-// === CORE PALETTE (declared before anything that reads them) ===
-val Accent = Color(0xFF00E58C)          // primary emerald
-val AccentBright = Color(0xFF6BFFB8)
-val AccentDim = Color(0xFF00B872)
-val AccentGlow = Color(0x3300E58C)
-val AccentLine = Color(0x1A00E58C)
-val AccentWash = Color(0x1400E58C)
-val AccentSoft = Color(0x9900E58C)
-val AccentShadow = Color(0x4000E58C)
+// === MONOCHROME CINEMATIC PALETTE ===
+// Declarations come first so MaterialTheme never reads an uninitialized value.
+val Accent = Color(0xFFF5F5F5)          // neutral primary (kept name for compatibility)
+val SignalGreen = Color(0xFF00E58C)     // tiny indicators only - less than 5% of UI
+val AccentBright = Color(0xFFFFFFFF)
+val AccentDim = Color(0xFFA1A1A1)
+val AccentGlow = Color(0x0AFFFFFF)
+val AccentLine = Color(0x14FFFFFF)
+val AccentWash = Color(0x0AFFFFFF)
+val AccentSoft = Color(0x99F5F5F5)
+val AccentShadow = Color(0x33000000)
 
 val BgBlack = Color(0xFF050505)
-val BgNavy = Color(0xFF070D0A)
-val BgDeep = Color(0xFF070B09)
-val SurfacePanel = Color(0xFF0B100D)
-val SurfaceRaised = Color(0xFF121815)
-val SurfaceGray = Color(0xFF101613)
-val SurfaceDark = Color(0xFF0C0F0D)
-val Hairline = Color(0x1AFFFFFF)
-val TextPrimary = Color(0xFFF5F8F6)
-val TextSecondary = Color(0xFFA9B4AE)
-val TextMuted = Color(0xFF727D77)
-val TextDim = Color(0xFF4E5853)
-val DividerGray = Color(0xFF26302B)
+val BgNavy = Color(0xFF0A0A0A)
+val BgDeep = Color(0xFF0A0A0A)
+val SurfacePanel = Color(0xFF111111)
+val SurfaceRaised = Color(0xFF151515)
+val SurfaceGray = Color(0xFF0A0A0A)
+val SurfaceDark = Color(0xFF050505)
+val Hairline = Color(0x14FFFFFF)        // rgba(255,255,255,0.08)
+val Highlight = Color(0x26FFFFFF)       // rgba(255,255,255,0.15)
+val TextPrimary = Color(0xFFF5F5F5)
+val TextSecondary = Color(0xFFA1A1A1)
+val TextMuted = Color(0xFF666666)
+val TextDim = Color(0xFF4A4A4A)
+val DividerGray = Color(0xFF1F1F1F)
 val ErrorRed = Color(0xFFFF6B6B)
 val SuccessGreen = Color(0xFF6EE7A8)
 
-// === SURFACE TOKENS (low-opacity, used sparingly) ===
 val GlassBg = Color(0x0AFFFFFF)
-val GlassBgStrong = Color(0x14FFFFFF)
-val GlassBorder = Color(0x12FFFFFF)
-val GlassBorderStrong = Color(0x20FFFFFF)
-val GlassHighlight = Color(0x08FFFFFF)
+val GlassBgStrong = Color(0x12FFFFFF)
+val GlassBorder = Color(0x14FFFFFF)
+val GlassBorderStrong = Color(0x26FFFFFF)
+val GlassHighlight = Color(0x0FFFFFFF)
 val GlassDark = Color(0xE6050505)
-val GlassBlurOverlay = Color(0x99080B09)
+val GlassBlurOverlay = Color(0x99050505)
 val GlassShadow = Color(0x66000000)
 
-val BgGradient = Brush.verticalGradient(
-    listOf(Color(0xFF070D09), BgBlack, Color(0xFF060906))
-)
+val BgGradient = Brush.verticalGradient(listOf(Color(0xFF0A0A0A), BgBlack, Color(0xFF050505)))
 val BgGradientRadial = Brush.radialGradient(
-    colors = listOf(AccentGlow, Color.Transparent, Color(0x0600E58C)),
-    radius = 800f
+    colors = listOf(Color(0x0AFFFFFF), Color.Transparent),
+    radius = 900f
 )
-val GlassGradient = Brush.linearGradient(
-    listOf(Color(0x0DFFFFFF), Color(0x05FFFFFF))
-)
-val CardShimmer = Color(0xFF121815)
-val CardShimmerHighlight = Color(0xFF1B2620)
+val GlassGradient = Brush.linearGradient(listOf(Color(0x0DFFFFFF), Color(0x05FFFFFF)))
+val CardShimmer = Color(0xFF111111)
+val CardShimmerHighlight = Color(0xFF1A1A1A)
 
 val BestyFontFamily = FontFamily(Font(R.font.besty))
 
-/**
- * Cinematic dark design system: pure black canvas, emerald accent, restrained
- * alpha surfaces and hairline borders. Lighting is painted behind content in
- * [com.anivers.anime.ui.components.GlassBackground].
- */
 private val DarkColorScheme = darkColorScheme(
     primary = Accent,
     onPrimary = BgBlack,
-    primaryContainer = Color(0xFF0A2118),
-    onPrimaryContainer = Color.White,
+    primaryContainer = SurfaceRaised,
+    onPrimaryContainer = TextPrimary,
     secondary = AccentDim,
     onSecondary = BgBlack,
     background = BgBlack,
@@ -83,7 +76,7 @@ private val DarkColorScheme = darkColorScheme(
     onSurfaceVariant = TextSecondary,
     surfaceContainer = SurfaceRaised,
     outline = Hairline,
-    outlineVariant = Color(0x0AFFFFFF),
+    outlineVariant = Color(0x08FFFFFF),
     error = ErrorRed,
     onError = Color.White,
     scrim = Color(0xD9000000)
@@ -120,7 +113,7 @@ fun AniVerseTheme(content: @Composable () -> Unit) {
             ),
             labelMedium = Typography().labelMedium.copy(
                 fontFamily = BestyFontFamily,
-                color = Accent
+                color = TextPrimary
             )
         ),
         content = content

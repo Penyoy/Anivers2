@@ -110,7 +110,7 @@ fun HistoryScreen(onWatchClick: (String, String) -> Unit) {
                                 modifier = Modifier
                                     .size(78.dp, 104.dp)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(Color(0xFF0B100D))
+                                    .background(Color(0xFF0A0A0A))
                             ) {
                                 AsyncImage(model = p.cover, contentDescription = p.judul, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                                 Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(4.dp).background(Color(0x66000000))) {

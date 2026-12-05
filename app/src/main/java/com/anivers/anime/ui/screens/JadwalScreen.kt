@@ -134,13 +134,13 @@ fun JadwalScreen(onAnimeClick: (String) -> Unit) {
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(modifier = Modifier.size(64.dp, 84.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF0B100D))) {
+                            Box(modifier = Modifier.size(64.dp, 84.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF0A0A0A))) {
                                 AsyncImage(model = a.cover, contentDescription = a.animeName, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                             }
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(a.animeName ?: "", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, lineHeight = 15.sp)
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x1400E58C)).padding(horizontal = 8.dp, vertical = 3.dp)) {
+                                    Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x0AFFFFFF)).padding(horizontal = 8.dp, vertical = 3.dp)) {
                                         Text(dayName.take(3), color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     }
                                     Text("Update terbaru", color = Color(0xFF8A8FA3), fontSize = 11.sp)

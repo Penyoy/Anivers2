@@ -72,10 +72,11 @@ import com.anivers.anime.ui.components.GlassBackground
 import com.anivers.anime.ui.components.SectionHeaderGlass
 import com.anivers.anime.ui.components.ShimmerGridPlaceholder
 import com.anivers.anime.ui.theme.Accent
-import com.anivers.anime.ui.theme.AccentLine
 import com.anivers.anime.ui.theme.BgBlack
 import com.anivers.anime.ui.theme.Hairline
+import com.anivers.anime.ui.theme.SignalGreen
 import com.anivers.anime.ui.theme.SurfacePanel
+import com.anivers.anime.ui.theme.SurfaceRaised
 import com.anivers.anime.ui.theme.TextMuted
 import com.anivers.anime.ui.theme.TextPrimary
 import com.anivers.anime.ui.theme.TextSecondary
@@ -84,8 +85,8 @@ import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
 
 /**
- * Cinematic home: a minimal header, one featured carousel and focused poster
- * rails. All content comes from the existing HomeViewModel - nothing is mocked.
+ * Monochrome cinematic home: minimal header, full-bleed featured scene and
+ * artwork-led poster rails. All data still comes from HomeViewModel.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -117,7 +118,7 @@ fun HomeScreen(
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
     val wide = screenWidthDp >= 600
     val posterWidth = if (wide) 176.dp else 132.dp
-    val heroHeight = if (wide) 340.dp else 266.dp
+    val heroHeight = if (wide) 360.dp else 280.dp
 
     val continueAnime = remember(continueWatching) {
         continueWatching
@@ -151,11 +152,9 @@ fun HomeScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 92.dp)
         ) {
-            // ---- minimal header: avatar, level, search only ----
+            // ---- minimal header ----
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -164,7 +163,7 @@ fun HomeScreen(
                         .size(42.dp)
                         .clip(CircleShape)
                         .background(SurfacePanel)
-                        .border(1.dp, AccentLine, CircleShape)
+                        .border(1.dp, Hairline, CircleShape)
                         .clickable { onProfileClick() },
                     contentAlignment = Alignment.Center
                 ) {
@@ -178,7 +177,7 @@ fun HomeScreen(
                     } else {
                         Text(
                             (authUser?.displayName?.take(1) ?: "A").uppercase(),
-                            color = Accent,
+                            color = TextPrimary,
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp
                         )
@@ -188,20 +187,18 @@ fun HomeScreen(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
-                        .background(Color(0x0F00E58C))
-                        .border(1.dp, AccentLine, RoundedCornerShape(50))
+                        .background(Color(0x0A000000))
+                        .border(1.dp, Hairline, RoundedCornerShape(50))
                         .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        Icon(Icons.Filled.VpnKey, contentDescription = null, tint = Accent, modifier = Modifier.size(13.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        // tiny status indicator - one of the few green pixels in the app
+                        Box(Modifier.size(5.dp).clip(CircleShape).background(SignalGreen))
                         Text(
                             if (isPremium) "PREMIUM" else "LV.${(keysCount / 2).coerceIn(0, 5) + 1}",
-                            color = Accent,
+                            color = TextPrimary,
                             fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Medium
                         )
                     }
                 }
@@ -212,7 +209,7 @@ fun HomeScreen(
                     modifier = Modifier
                         .size(40.dp)
                         .clip(CircleShape)
-                        .background(Color(0x0AFFFFFF))
+                        .background(Color(0x0A000000))
                         .border(1.dp, Hairline, CircleShape)
                         .clickable { onNavigateSearch() },
                     contentAlignment = Alignment.Center
@@ -221,7 +218,7 @@ fun HomeScreen(
                 }
             }
             CinematicDivider()
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
 
             when {
                 state.loading -> {
@@ -243,7 +240,6 @@ fun HomeScreen(
                     )
                 }
                 else -> {
-                    // ---- cinematic featured carousel ----
                     val pagerState = rememberPagerState(pageCount = { featured.size })
                     HorizontalPager(state = pagerState, modifier = Modifier.fillMaxWidth()) { page ->
                         FeaturedSlide(
@@ -254,7 +250,7 @@ fun HomeScreen(
                         )
                     }
                     Row(
-                        Modifier.fillMaxWidth().padding(top = 10.dp),
+                        Modifier.fillMaxWidth().padding(top = 14.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -264,16 +260,16 @@ fun HomeScreen(
                                 Modifier
                                     .padding(horizontal = 3.dp)
                                     .width(if (active) 18.dp else 6.dp)
-                                    .height(6.dp)
+                                    .height(5.dp)
                                     .clip(RoundedCornerShape(50))
-                                    .background(if (active) Accent else Color(0x33FFFFFF))
+                                    .background(if (active) TextPrimary else Color(0x33FFFFFF))
                                     .clickable {
                                         pagerScope.launch { pagerState.animateScrollToPage(index) }
                                     }
                             )
                         }
                     }
-                    Spacer(Modifier.height(18.dp))
+                    Spacer(Modifier.height(24.dp))
 
                     if (continueAnime.isNotEmpty()) {
                         SectionHeaderGlass(
@@ -291,11 +287,7 @@ fun HomeScreen(
                             subtitle = "Update episode terbaru",
                             onMore = { onMoreClick("ongoing") }
                         )
-                        PosterRail(
-                            items = state.ongoing.take(12),
-                            cardWidth = posterWidth,
-                            onAnimeClick = onAnimeClick
-                        )
+                        PosterRail(items = state.ongoing.take(12), cardWidth = posterWidth, onAnimeClick = onAnimeClick)
                     }
 
                     if (state.rekomendasi.isNotEmpty()) {
@@ -304,12 +296,7 @@ fun HomeScreen(
                             subtitle = "Pilihan populer dari server",
                             onMore = { onMoreClick("rekomendasi") }
                         )
-                        PosterRail(
-                            items = state.rekomendasi.take(10),
-                            cardWidth = posterWidth,
-                            onAnimeClick = onAnimeClick,
-                            ranked = true
-                        )
+                        PosterRail(items = state.rekomendasi.take(10), cardWidth = posterWidth, onAnimeClick = onAnimeClick, ranked = true)
                     }
 
                     if (mostWatched.isNotEmpty()) {
@@ -318,12 +305,7 @@ fun HomeScreen(
                             subtitle = "Diurutkan dari rating & data API — tanpa angka palsu",
                             onMore = { onMoreClick("rekomendasi") }
                         )
-                        PosterRail(
-                            items = mostWatched,
-                            cardWidth = posterWidth,
-                            onAnimeClick = onAnimeClick,
-                            ranked = true
-                        )
+                        PosterRail(items = mostWatched, cardWidth = posterWidth, onAnimeClick = onAnimeClick, ranked = true)
                     }
 
                     SectionHeaderGlass(title = "Jelajahi Genre", subtitle = "Temukan sesuai mood")
@@ -358,6 +340,7 @@ fun HomeScreen(
     }
 }
 
+/** Full-bleed cinematic scene: no frame, no radius, artwork stays dominant. */
 @Composable
 private fun FeaturedSlide(
     anime: Anime,
@@ -368,11 +351,8 @@ private fun FeaturedSlide(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
             .height(height)
-            .clip(RoundedCornerShape(24.dp))
-            .background(SurfacePanel)
-            .border(1.dp, AccentLine, RoundedCornerShape(24.dp))
+            .background(BgBlack)
     ) {
         AsyncImage(
             model = anime.cover,
@@ -381,39 +361,52 @@ private fun FeaturedSlide(
             alignment = Alignment.TopCenter,
             modifier = Modifier.fillMaxSize().clickable { onOpen() }
         )
+
+        // broad ambient field derived from the artwork's approximate colour
         Box(
             Modifier.fillMaxSize().background(
-                Brush.horizontalGradient(listOf(Color(0xF2050505), Color(0xCC050505), Color(0x2E050505)))
+                Brush.radialGradient(
+                    colors = listOf(ambientColorFor(anime), Color.Transparent),
+                    radius = 820f
+                )
             )
         )
+        // left-side readability wash only - the right side stays clean
         Box(
             Modifier.fillMaxSize().background(
-                Brush.verticalGradient(listOf(Color.Transparent, Color(0xE6050505)))
+                Brush.horizontalGradient(
+                    listOf(
+                        Color(0xE6050505),
+                        Color(0xA6050505),
+                        Color(0x38050505),
+                        Color.Transparent
+                    )
+                )
             )
+        )
+        // gentle blend into the next section
+        Box(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(110.dp)
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xD9050505))))
         )
 
         Box(
-            Modifier
-                .align(Alignment.TopStart)
-                .padding(14.dp)
+            Modifier.align(Alignment.TopStart).padding(16.dp)
                 .clip(RoundedCornerShape(50))
                 .background(Color(0x99050505))
-                .border(1.dp, AccentLine, RoundedCornerShape(50))
+                .border(1.dp, Hairline, RoundedCornerShape(50))
                 .padding(horizontal = 10.dp, vertical = 4.dp)
-        ) { Text("FEATURED", color = Accent, fontSize = 9.sp, fontWeight = FontWeight.Bold) }
+        ) { Text("FEATURED", color = TextPrimary, fontSize = 9.sp, fontWeight = FontWeight.Medium) }
 
         Column(
-            Modifier
-                .align(Alignment.BottomStart)
-                .fillMaxWidth(0.94f)
-                .padding(16.dp),
+            Modifier.align(Alignment.BottomStart).fillMaxWidth(0.92f).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
                 anime.judul,
                 color = TextPrimary,
-                fontSize = if (wide) 25.sp else 19.sp,
-                lineHeight = if (wide) 28.sp else 22.sp,
+                fontSize = if (wide) 26.sp else 20.sp,
+                lineHeight = if (wide) 30.sp else 24.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
@@ -421,18 +414,17 @@ private fun FeaturedSlide(
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (genre in anime.genre.take(3)) {
                     Box(
-                        Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(Color(0x1400E58C))
-                            .border(1.dp, AccentLine, RoundedCornerShape(50))
+                        Modifier.clip(RoundedCornerShape(50))
+                            .background(Color(0x14000000))
+                            .border(1.dp, Hairline, RoundedCornerShape(50))
                             .padding(horizontal = 8.dp, vertical = 3.dp)
-                    ) { Text(genre, color = Accent, fontSize = 9.sp, fontWeight = FontWeight.Medium) }
+                    ) { Text(genre, color = TextSecondary, fontSize = 9.sp, fontWeight = FontWeight.Medium) }
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (anime.score.isNotBlank() && anime.score != "0" && anime.score != "N/A") {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Icon(Icons.Filled.Star, contentDescription = null, tint = Accent, modifier = Modifier.size(13.dp))
+                        Icon(Icons.Filled.Star, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(13.dp))
                         Text(anime.score, color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
@@ -494,9 +486,7 @@ private fun PosterRail(
                 AnimeCard(anime = anime, onClick = { onAnimeClick(anime.url) }, showBookmark = false)
                 if (ranked) {
                     Box(
-                        Modifier
-                            .align(Alignment.TopCenter)
-                            .padding(top = 4.dp)
+                        Modifier.align(Alignment.TopCenter).padding(top = 4.dp)
                             .clip(RoundedCornerShape(50))
                             .background(Accent)
                             .padding(horizontal = 7.dp, vertical = 2.dp)
@@ -521,10 +511,8 @@ private fun ContinueRailing(
         items(items.size) { index ->
             val item = items[index]
             Column(
-                Modifier
-                    .width(cardWidth)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(SurfacePanel)
+                Modifier.width(cardWidth).clip(RoundedCornerShape(14.dp))
+                    .background(SurfaceRaised)
                     .border(1.dp, Hairline, RoundedCornerShape(14.dp))
                     .clickable { onAnimeClick(item.seriesUrl) }
             ) {
@@ -536,31 +524,21 @@ private fun ContinueRailing(
                         modifier = Modifier.fillMaxSize()
                     )
                     Box(
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .height(3.dp)
-                            .background(Color(0x66000000))
+                        Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp).background(Color(0x66000000))
                     ) {
                         Box(
-                            Modifier
-                                .fillMaxHeight()
-                                .fillMaxWidth((item.progress / 100f).coerceIn(0f, 1f))
-                                .background(Accent)
+                            Modifier.fillMaxHeight().fillMaxWidth((item.progress / 100f).coerceIn(0f, 1f)).background(Accent)
                         )
                     }
                     Box(
-                        Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(6.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(Color(0x99050505))
+                        Modifier.align(Alignment.TopEnd).padding(6.dp)
+                            .clip(RoundedCornerShape(50)).background(Color(0x99050505))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) { Text("${item.progress}%", color = TextPrimary, fontSize = 9.sp, fontWeight = FontWeight.Bold) }
                 }
                 Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(item.judul.ifBlank { item.seriesUrl }, color = TextPrimary, fontSize = 11.sp, maxLines = 2, lineHeight = 13.sp, fontWeight = FontWeight.Medium)
-                    Text("Episode ${item.episode}", color = Accent, fontSize = 10.sp)
+                    Text("Episode ${item.episode}", color = TextSecondary, fontSize = 10.sp)
                 }
             }
         }
@@ -582,28 +560,33 @@ private fun GenreExplorer(onGenreClick: (String) -> Unit) {
         items(genres.size) { index ->
             val (slug, label) = genres[index]
             Box(
-                Modifier
-                    .size(132.dp, 78.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(
-                        Brush.linearGradient(
-                            listOf(Color(0xFF0D1712), Color(0xFF08100C))
-                        )
-                    )
-                    .border(1.dp, AccentLine, RoundedCornerShape(18.dp))
+                Modifier.size(132.dp, 78.dp).clip(RoundedCornerShape(18.dp))
+                    .background(Brush.linearGradient(listOf(Color(0xFF151515), Color(0xFF0A0A0A))))
+                    .border(1.dp, Hairline, RoundedCornerShape(18.dp))
                     .clickable { onGenreClick(slug) }
                     .padding(12.dp)
             ) {
                 Text(label, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 Box(
-                    Modifier
-                        .align(Alignment.BottomStart)
-                        .width(28.dp)
-                        .height(2.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(Accent)
+                    Modifier.align(Alignment.BottomStart).width(28.dp).height(2.dp)
+                        .clip(RoundedCornerShape(50)).background(TextSecondary)
                 )
             }
         }
     }
+}
+
+// Deterministic, muted ambient tint per anime. Kept very low opacity so the
+// artwork stays the source of colour rather than the UI chrome.
+private val AmbientPalette = listOf(
+    Color(0x157A2F2F), // crimson
+    Color(0x142A4A7A), // cool blue
+    Color(0x164A2A7A), // violet
+    Color(0x123F7A4A), // restrained green
+    Color(0x157A5A2F)  // amber
+)
+
+private fun ambientColorFor(anime: Anime): Color {
+    val slot = (anime.url.hashCode() and 0x7FFFFFFF) % AmbientPalette.size
+    return AmbientPalette[slot]
 }

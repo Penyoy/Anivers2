@@ -347,7 +347,7 @@ fun DetailScreen(
                                     watched = prog != null && prog.progress > 5
                                 }
                                 Row(
-                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(GlassBg).border(1.dp, if (watched) Color(0x3300E58C) else if (!isUnlocked && !settings.isPremium) Color(0x33FF5F5F) else GlassBorder, RoundedCornerShape(16.dp)).clickable {
+                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(GlassBg).border(1.dp, if (watched) Color(0x14FFFFFF) else if (!isUnlocked && !settings.isPremium) Color(0x33FF5F5F) else GlassBorder, RoundedCornerShape(16.dp)).clickable {
                                         scope.launch {
                                             if (isUnlocked || settings.isPremium) onEpisodeClick(d.seriesId ?: slug, ep.url ?: "")
                                             else if (keysCount > 0) {
@@ -359,7 +359,7 @@ fun DetailScreen(
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     Box(
-                                        Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(if (watched) Color(0x3300E58C) else Color(0xFF121815)).border(1.dp, if (watched) Color(0x3300E58C) else GlassBorder, RoundedCornerShape(12.dp)),
+                                        Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(if (watched) Color(0x14FFFFFF) else Color(0xFF151515)).border(1.dp, if (watched) Color(0x14FFFFFF) else GlassBorder, RoundedCornerShape(12.dp)),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(ep.ch ?: "?", color = if (watched) Accent else Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -388,7 +388,7 @@ fun DetailScreen(
                     if (showLockDialog) {
                         AlertDialog(
                             onDismissRequest = { showLockDialog = false },
-                            containerColor = Color(0xFF101613),
+                            containerColor = Color(0xFF0A0A0A),
                             titleContentColor = Color.White,
                             textContentColor = Color(0xFFB8B8B8),
                             title = { Text("Terkunci", fontWeight = FontWeight.Bold) },
@@ -396,7 +396,7 @@ fun DetailScreen(
                                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text("Anime ini butuh 1 kunci (permanen) untuk dibuka. Kunci mu: ${keysCount}/6", fontSize = 13.sp)
                                     if (showDetailCountdown) {
-                                        Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0x1A00E58C)).border(1.dp, Accent, RoundedCornerShape(10.dp)).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0x14FFFFFF)).border(1.dp, Accent, RoundedCornerShape(10.dp)).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                             Text("Menunggu $detailCountdown detik...", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                             Spacer(Modifier.height(4.dp))
                                             LinearProgressIndicator(progress = { (40 - detailCountdown) / 40f }, modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(50)), color = Accent, trackColor = Color(0x33FFFFFF))

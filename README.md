@@ -16,31 +16,32 @@ Aplikasi Android native streaming anime premium dengan package `com.anivers.anim
 
 ## 1. Project Overview
 
-ANIVERS ANIME adalah aplikasi streaming anime subtitle Indonesia dengan data dari `animeloversv3-api.txt` (Animekita). Desain premium cinematic dark theme:
+ANIVERS ANIME adalah aplikasi streaming anime subtitle Indonesia dengan data dari `animeloversv3-api.txt` (Animekita). Desain premium **monochrome cinematic**:
 
-* **Primary Gold** `#FFDB89` — accent
-* **Background** `#030303` — dominan
-* **Surface** `#2C2C2E` / **Surface Dark** `#1C1C1E`
-* **Text Primary** `#FFFFFF`, **Secondary** `#B8B8B8`, **Divider** `#3A3A3C`, **Error** `#FF5F5F`, **Success** `#8FD694`
+* **Background** `#050505` / secondary `#0A0A0A`
+* **Surface** `#111111` / card `#151515`
+* **Text Primary** `#F5F5F5`, **Secondary** `#A1A1A1`, **Muted** `#666666`
+* **Border** `rgba(255,255,255,0.08)`, **Highlight** `rgba(255,255,255,0.15)`
+* Hijau hanya untuk indikator sangat kecil (status/nav aktif) — **<5%** dari UI
 
-Bottom Navigation 5 item (§7): **Home, Search, Bookmark, History, Profile** — active gold `#FFDB89`, inactive abu-abu, animasi ringan.
+Bottom Navigation 5 item: **Home, Jadwal, Recent, Save, Profile** — indikator aktif putih + titik hijau mikro, inactive abu-abu.
 
-Flow: `Splash (fade+scale ANIVERS ANIME gold) → Firebase Auth check → Home (login) / Welcome (guest) → Home/Detail/Episode → Media3 Player`
+Flow: `Splash → Firebase Auth check → Home (login) / Welcome (guest) → Home/Detail/Episode → Media3 Player`
 
 API: langsung `https://apps.animekita.org/api/v1.2.5` via Retrofit+OkHttp dengan UA `Dart/3.9` & `Flutter/2.5.3` untuk episode, siap dialihkan ke **API Proxy** tanpa ganti code.
 
 ---
 
-## 1b. UI Redesign — Dark Cinematic
+## 1b. UI Redesign — Monochrome Cinematic
 
-Antarmuka sudah dirombak total dengan identitas visual baru:
+Antarmuka dirombak menjadi sistem visual monokrom yang artwork-driven:
 
-* **Palet:** kanvas hitam murni `#050505`, aksen emerald `#00E58C`, tipografi putih/abu, border tipis low-opacity. Tidak lagi memakai aksen emas.
-* **Lighting:** `GlassBackground` melukis ambient glow, god rays sangat tipis dan vignette dalam **satu Canvas statis** di belakang konten (tanpa animasi mahal / blur berlebih).
-* **Home:** header minimal (avatar → Profile, badge level/kunci, ikon Search), thin illuminated divider, carousel featured (`HorizontalPager`), lalu rail poster: Lanjut Nonton, Sedang Tayang, Trending, Most Watched, Jelajahi Genre, Rekomendasi, Baru Rilis. Semua data berasal dari endpointexisting — tidak ada data palsu.
-* **Kartu:** poster portrait, radius konsisten, overlay gradien, badge episode/rating, play affordance saat ditekan, state loading/error/empty.
-* **Komponen bersama:** `Common.kt`, `AnimeCard.kt`, `BottomBar.kt`, `Theme.kt` dipakai ulang oleh semua layar agar konsisten. Bottom bar kini memakai edge illuminate tipis, bukan shadow tebal.
-* **Responsif:** ukuran kartu & hero menyesuaikan lebar layar (`LocalConfiguration`), minimal 320 dp hingga tablet/desktop.
+* **Palet:** hitam murni `#050505`, surface abu netral, tipografi putih/abu. Tombol utama putih dengan teks/icon hitam; hijau hanya pada indikator mikro.
+* **Lighting:** `GlassBackground` memakai beberapa radial gradient luas dan lembut + vignette dalam **satu Canvas statis**. Tidak ada lagi light bar lurus/geometric, tidak ada blur mahal.
+* **Featured banner:** full-bleed tanpa border radius/border/frame. Komposisi: artwork → ambient glow terdegradasi dari warna poster (deterministik per anime) → wash kiri untuk keterbacaan → blend lembut ke section berikutnya. Tidak ada overlay hitam tebal yang menenggelamkan gambar.
+* **Home:** header minimal (avatar, level + titik status hijau mikro, ikon Search), divider neutral dengan kilau hijau sangat tipis, carousel featured, rail poster: Lanjut Nonton, Sedang Tayang, Trending, Most Watched, Jelajahi Genre, Rekomendasi, Baru Rilis. Semua data dari endpoint existing.
+* **Kartu & nav:** poster memakai warna alami artwork, border netral tipis, shadow lembut; badge minimal. Bottom bar memakai edge illuminate netral + satu titik hijau untuk tab aktif.
+* **Responsif:** ukuran kartu & hero menyesuaikan lebar layar (`LocalConfiguration`), dari 320 dp hingga tablet/desktop.
 
 Semua integrasi API, Firebase Auth, Firestore, Ads/keys/premium dan Media3 tetap dipertahankan. Detail keamanan ada di `SECURITY.md`.
 

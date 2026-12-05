@@ -339,7 +339,7 @@ fun WatchScreen(
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Text("${formatTime(position / 1000)} / ${formatTime(duration / 1000)}", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium)
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Box(modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT) Color(0x33000000) else Color(0x3300E58C)).border(1.dp, if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT) Color(0x33FFFFFF) else Color(0x3300E58C), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp).clickable {
+                                    Box(modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT) Color(0x33000000) else Color(0x14FFFFFF)).border(1.dp, if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT) Color(0x33FFFFFF) else Color(0x14FFFFFF), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp).clickable {
                                         resizeMode = when (resizeMode) {
                                             AspectRatioFrameLayout.RESIZE_MODE_FIT -> AspectRatioFrameLayout.RESIZE_MODE_FILL
                                             AspectRatioFrameLayout.RESIZE_MODE_FILL -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
@@ -348,7 +348,7 @@ fun WatchScreen(
                                     }) {
                                         Text(resizeLabel, color = if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT) Color.White else Accent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                     }
-                                    Box(modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0x3300E58C)).border(1.dp, Color(0x1A00E58C), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp)) {
+                                    Box(modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0x14FFFFFF)).border(1.dp, Color(0x14FFFFFF), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp)) {
                                         Text(quality, color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     }
                                     Box(modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0x33000000)).padding(horizontal = 6.dp, vertical = 2.dp)) {
@@ -361,10 +361,10 @@ fun WatchScreen(
                 }
 
                 if (showQualitySheet) {
-                    ModalBottomSheet(onDismissRequest = { showQualitySheet = false }, containerColor = Color(0xFF0B100D), contentColor = Color.White, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)) {
+                    ModalBottomSheet(onDismissRequest = { showQualitySheet = false }, containerColor = Color(0xFF0A0A0A), contentColor = Color.White, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)) {
                         Column(modifier = Modifier.fillMaxWidth().padding(20.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Box(modifier = Modifier.size(36.dp).clip(CircleShape).background(Color(0x1400E58C)), contentAlignment = Alignment.Center) {
+                                Box(modifier = Modifier.size(36.dp).clip(CircleShape).background(Color(0x0AFFFFFF)), contentAlignment = Alignment.Center) {
                                     Icon(Icons.Filled.Tune, contentDescription = null, tint = Accent, modifier = Modifier.size(18.dp))
                                 }
                                 Column {

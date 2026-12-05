@@ -148,7 +148,7 @@ fun SearchScreen(
             when {
                 !hasSearched -> {
                     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(20.dp)).background(GlassBg).border(1.dp, GlassBorder, RoundedCornerShape(20.dp)).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Box(modifier = Modifier.size(56.dp).clip(CircleShape).background(Color(0x1400E58C)), contentAlignment = Alignment.Center) {
+                        Box(modifier = Modifier.size(56.dp).clip(CircleShape).background(Color(0x0AFFFFFF)), contentAlignment = Alignment.Center) {
                             Icon(Icons.Filled.Search, contentDescription = null, tint = Accent, modifier = Modifier.size(28.dp))
                         }
                         Text("Mulai mencari", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
@@ -192,7 +192,7 @@ fun SearchScreen(
                                 OutlinedButton(onClick = { expanded = true }, shape = RoundedCornerShape(50.dp), border = androidx.compose.foundation.BorderStroke(1.dp, GlassBorder), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
                                     Text(sort, color = Accent, fontSize = 12.sp)
                                 }
-                                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = Color(0xFF121815)) {
+                                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = Color(0xFF151515)) {
                                     for (s in listOf("Terbaru", "Score", "A-Z")) DropdownMenuItem(text = { Text(s, color = Color.White) }, onClick = { sort = s; expanded = false })
                                 }
                             }

@@ -78,7 +78,7 @@ fun GenreScreen(slug: String, onAnimeClick: (String) -> Unit, onBack: () -> Unit
 
             // hero glass
             Box(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(Color(0x3300E58C), Color(0x1A7C3AED)))).border(1.dp, GlassBorder, RoundedCornerShape(20.dp)).padding(16.dp)
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(Color(0x14FFFFFF), Color(0x1A7C3AED)))).border(1.dp, GlassBorder, RoundedCornerShape(20.dp)).padding(16.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(slug.replace("-", " ").uppercase(), color = Color.White, fontSize = 13.sp, letterSpacing = 1.2.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)

@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -46,13 +47,13 @@ import com.anivers.anime.data.model.Anime
 import com.anivers.anime.ui.theme.Accent
 import com.anivers.anime.ui.theme.BgBlack
 import com.anivers.anime.ui.theme.Hairline
-import com.anivers.anime.ui.theme.SurfacePanel
+import com.anivers.anime.ui.theme.SurfaceRaised
 import com.anivers.anime.ui.theme.TextMuted
 import com.anivers.anime.ui.theme.TextPrimary
 import com.anivers.anime.ui.theme.TextSecondary
 import com.anivers.anime.utils.Constants
 
-/** Poster-first card with restrained metadata and a press-only play affordance. */
+/** Artwork-first poster card. Neutral chrome; colour comes from the poster. */
 @Composable
 fun AnimeCard(
     anime: Anime,
@@ -76,8 +77,9 @@ fun AnimeCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(3f / 4.2f)
+                .shadow(8.dp, RoundedCornerShape(16.dp), ambientColor = Color(0x08000000), spotColor = Color(0x1F000000))
                 .clip(RoundedCornerShape(16.dp))
-                .background(SurfacePanel)
+                .background(SurfaceRaised)
                 .border(1.dp, Hairline, RoundedCornerShape(16.dp))
         ) {
             AsyncImage(
@@ -88,45 +90,34 @@ fun AnimeCard(
                 modifier = Modifier.fillMaxSize()
             )
             Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(44.dp)
-                    .background(Brush.verticalGradient(listOf(Color(0x73000000), Color.Transparent)))
+                Modifier.fillMaxWidth().height(42.dp)
+                    .background(Brush.verticalGradient(listOf(Color(0x66000000), Color.Transparent)))
             )
             Box(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .height(88.dp)
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xE6050505))))
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(80.dp)
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xD9050505))))
             )
 
             if (anime.lastch.isNotBlank()) {
                 Box(
-                    Modifier
-                        .align(Alignment.TopStart)
-                        .padding(7.dp)
+                    Modifier.align(Alignment.TopStart).padding(7.dp)
                         .clip(RoundedCornerShape(7.dp))
-                        .background(Color(0xB3050505))
+                        .background(Color(0x99050505))
                         .border(1.dp, Hairline, RoundedCornerShape(7.dp))
                         .padding(horizontal = 7.dp, vertical = 3.dp)
-                ) {
-                    Text(anime.lastch, color = Accent, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                }
+                ) { Text(anime.lastch, color = TextPrimary, fontSize = 9.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
             }
 
             if (anime.score.isNotBlank() && anime.score != "0" && anime.score != "N/A") {
                 Box(
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(7.dp)
+                    Modifier.align(Alignment.TopEnd).padding(7.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(Color(0xB3050505))
+                        .background(Color(0x99050505))
                         .border(1.dp, Hairline, RoundedCornerShape(50))
                         .padding(horizontal = 6.dp, vertical = 3.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Icon(Icons.Filled.Star, contentDescription = null, tint = Accent, modifier = Modifier.size(10.dp))
+                        Icon(Icons.Filled.Star, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(10.dp))
                         Text(anime.score, color = TextPrimary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                 }
@@ -134,11 +125,7 @@ fun AnimeCard(
 
             if (isPressed) {
                 Box(
-                    Modifier
-                        .align(Alignment.Center)
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(Accent.copy(alpha = 0.9f)),
+                    Modifier.align(Alignment.Center).size(48.dp).clip(CircleShape).background(Accent),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = BgBlack, modifier = Modifier.size(26.dp))
@@ -147,10 +134,7 @@ fun AnimeCard(
 
             if (showBookmark && onBookmark != null) {
                 Box(
-                    Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(7.dp)
-                        .size(28.dp)
+                    Modifier.align(Alignment.BottomEnd).padding(7.dp).size(28.dp)
                         .clip(CircleShape)
                         .background(Color(0x99050505))
                         .border(1.dp, Hairline, CircleShape)
@@ -160,7 +144,7 @@ fun AnimeCard(
                     Icon(
                         imageVector = if (isBookmarked) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
                         contentDescription = if (isBookmarked) "Hapus bookmark" else "Tambah bookmark",
-                        tint = if (isBookmarked) Accent else TextPrimary,
+                        tint = TextPrimary,
                         modifier = Modifier.size(14.dp)
                     )
                 }
@@ -169,9 +153,7 @@ fun AnimeCard(
             val meta = anime.type.ifBlank { anime.status }
             if (meta.isNotBlank()) {
                 Box(
-                    Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(7.dp)
+                    Modifier.align(Alignment.BottomStart).padding(7.dp)
                         .clip(RoundedCornerShape(6.dp))
                         .background(Color(0x80050505))
                         .padding(horizontal = 6.dp, vertical = 2.dp)
@@ -220,7 +202,7 @@ fun AnimeCardHorizontal(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(SurfacePanel)
+            .background(SurfaceRaised)
             .border(1.dp, Hairline, RoundedCornerShape(16.dp))
             .clickable { onClick() }
             .padding(10.dp),
@@ -231,15 +213,15 @@ fun AnimeCardHorizontal(
             model = anime.cover.ifEmpty { Constants.FALLBACK_COVER },
             contentDescription = anime.judul,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.size(62.dp, 84.dp).clip(RoundedCornerShape(11.dp)).background(SurfacePanel)
+            modifier = Modifier.size(62.dp, 84.dp).clip(RoundedCornerShape(11.dp)).background(SurfaceRaised)
         )
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(anime.judul, color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, lineHeight = 15.sp)
-            if (anime.lastch.isNotBlank()) Text(anime.lastch, color = Accent, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+            if (anime.lastch.isNotBlank()) Text(anime.lastch, color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
             if (anime.genre.isNotEmpty()) Text(anime.genre.take(2).joinToString(" • "), color = TextMuted, fontSize = 11.sp, maxLines = 1)
         }
-        Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0x1400E58C)), contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Accent, modifier = Modifier.size(16.dp))
+        Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0x0AFFFFFF)), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(16.dp))
         }
     }
 }

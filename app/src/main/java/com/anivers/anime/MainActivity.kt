@@ -42,7 +42,7 @@ class MainActivity : ComponentActivity() {
                         .fillMaxSize()
                         .background(
                             Brush.verticalGradient(
-                                listOf(Color(0xFF070D09), Color(0xFF050505))
+                                listOf(Color(0xFF050505), Color(0xFF050505))
                             )
                         )
                 ) {

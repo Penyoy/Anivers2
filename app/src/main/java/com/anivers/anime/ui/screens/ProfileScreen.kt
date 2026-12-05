@@ -164,7 +164,7 @@ fun ProfileScreen(onAuthSuccess: (() -> Unit)? = null, onNavigate: ((String) -> 
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(
-                        modifier = Modifier.size(88.dp).clip(CircleShape).background(Color(0x1A00E58C)).border(2.dp, Accent.copy(alpha = 0.3f), CircleShape),
+                        modifier = Modifier.size(88.dp).clip(CircleShape).background(Color(0x14FFFFFF)).border(2.dp, Accent.copy(alpha = 0.3f), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         if (user?.photoUrl != null) {
@@ -202,7 +202,7 @@ fun ProfileScreen(onAuthSuccess: (() -> Unit)? = null, onNavigate: ((String) -> 
                 // Auth glass card
                 Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(GlassBg).border(1.dp, GlassBorder, RoundedCornerShape(24.dp)).padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(modifier = Modifier.size(40.dp).clip(CircleShape).background(Color(0x1400E58C)), contentAlignment = Alignment.Center) {
+                        Box(modifier = Modifier.size(40.dp).clip(CircleShape).background(Color(0x0AFFFFFF)), contentAlignment = Alignment.Center) {
                             Icon(Icons.Filled.Person, contentDescription = null, tint = Accent, modifier = Modifier.size(20.dp))
                         }
                         Column {
@@ -311,7 +311,7 @@ fun ProfileScreen(onAuthSuccess: (() -> Unit)? = null, onNavigate: ((String) -> 
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0x1400E58C)), contentAlignment = Alignment.Center) {
+                    Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0x0AFFFFFF)), contentAlignment = Alignment.Center) {
                         Icon(Icons.Filled.VpnKey, contentDescription = null, tint = Accent, modifier = Modifier.size(18.dp))
                     }
                     Column(modifier = Modifier.weight(1f)) {
@@ -376,7 +376,7 @@ fun ProfileScreen(onAuthSuccess: (() -> Unit)? = null, onNavigate: ((String) -> 
                         Text(if (adLoading) "Memuat Iklan..." else if (showCountdown) "Countdown $countdown detik..." else "Tonton Iklan 30s (+3 Kunci)", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
                     if (showCountdown) {
-                        Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0x1A00E58C)).border(1.dp, Accent, RoundedCornerShape(12.dp)).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0x14FFFFFF)).border(1.dp, Accent, RoundedCornerShape(12.dp)).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("Menunggu $countdown detik...", color = Accent, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(6.dp))
                             LinearProgressIndicator(progress = { (40 - countdown) / 40f }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)), color = Accent, trackColor = Color(0x33FFFFFF))
@@ -394,7 +394,7 @@ fun ProfileScreen(onAuthSuccess: (() -> Unit)? = null, onNavigate: ((String) -> 
                     for ((plan, price, label) in listOf(Triple("1m", "10rb", "1 Bulan"), Triple("3m", "25rb", "3 Bulan"), Triple("5m", "50rb", "5 Bulan"))) {
                         val selected = settings.premiumPlan == plan && settings.isPremium
                         Column(
-                            modifier = Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(if (selected) Color(0xFF00E58C) else GlassBg).border(1.dp, if (selected) Accent else GlassBorder, RoundedCornerShape(14.dp)).clickable {
+                            modifier = Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(if (selected) Color(0xFFF5F5F5) else GlassBg).border(1.dp, if (selected) Accent else GlassBorder, RoundedCornerShape(14.dp)).clickable {
                                 scope.launch {
                                     val res = premiumRepo.purchase(plan)
                                     if (res.isSuccess) android.widget.Toast.makeText(context, "Premium $label aktif!", android.widget.Toast.LENGTH_SHORT).show()
@@ -486,7 +486,7 @@ private fun GlassTextField(value: String, onValueChange: (String) -> Unit, label
 private fun GlassSettingsCard(settings: com.anivers.anime.data.local.AppSettings, store: SettingsStore, scope: kotlinx.coroutines.CoroutineScope) {
     Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(GlassBg).border(1.dp, GlassBorder, RoundedCornerShape(20.dp)).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0x1400E58C)), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0x0AFFFFFF)), contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.Settings, contentDescription = null, tint = Accent, modifier = Modifier.size(18.dp))
             }
             Text("Pengaturan", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
@@ -504,7 +504,7 @@ private fun GlassSettingsCard(settings: com.anivers.anime.data.local.AppSettings
                 OutlinedButton(onClick = { expanded = true }, shape = RoundedCornerShape(50.dp), border = androidx.compose.foundation.BorderStroke(1.dp, GlassBorder)) {
                     Text(settings.quality, color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
-                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = Color(0xFF121815)) {
+                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = Color(0xFF151515)) {
                     for (q in listOf("480p", "720p", "1080p")) DropdownMenuItem(text = { Text(q, color = Color.White) }, onClick = { scope.launch { store.updateQuality(q) }; expanded = false })
                 }
             }

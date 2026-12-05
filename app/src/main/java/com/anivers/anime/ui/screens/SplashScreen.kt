@@ -46,7 +46,7 @@ fun SplashScreen(
         contentAlignment = Alignment.Center
     ) {
         // blobs
-        Box(modifier = Modifier.size(420.dp).align(Alignment.TopCenter).offset(y = (-80).dp).background(Brush.radialGradient(listOf(Color(0x3300E58C), Color.Transparent), radius = 400f)).blur(40.dp))
+        Box(modifier = Modifier.size(420.dp).align(Alignment.TopCenter).offset(y = (-80).dp).background(Brush.radialGradient(listOf(Color(0x14FFFFFF), Color.Transparent), radius = 400f)).blur(40.dp))
         Box(modifier = Modifier.size(360.dp).align(Alignment.BottomCenter).offset(y = 80.dp).background(Brush.radialGradient(listOf(Color(0x1A7C3AED), Color.Transparent), radius = 380f)).blur(30.dp))
 
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.scale(scale).alpha(alpha)) {
@@ -57,9 +57,9 @@ fun SplashScreen(
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop
             )
             Spacer(Modifier.height(16.dp))
-            Text(text = "Anivers", color = Color(0xFF00E58C), fontSize = 30.sp, fontWeight = FontWeight.Black, letterSpacing = 4.sp)
+            Text(text = "Anivers", color = Color(0xFFF5F5F5), fontSize = 30.sp, fontWeight = FontWeight.Black, letterSpacing = 4.sp)
             Spacer(Modifier.height(12.dp))
-            Box(modifier = Modifier.width(48.dp).height(3.dp).clip(RoundedCornerShape(50)).background(Color(0xFF00E58C).copy(alpha = 0.7f)))
+            Box(modifier = Modifier.width(48.dp).height(3.dp).clip(RoundedCornerShape(50)).background(Color(0xFFF5F5F5).copy(alpha = 0.7f)))
             Spacer(Modifier.height(16.dp))
             Text("Anivers Streaming", color = Color(0xFF8A8FA3), fontSize = 11.sp, letterSpacing = 2.sp)
         }

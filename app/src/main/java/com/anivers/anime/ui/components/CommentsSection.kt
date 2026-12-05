@@ -53,7 +53,7 @@ fun CommentsSection(slug: String, modifier: Modifier = Modifier) {
 
     Column(modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(GlassBg).border(1.dp, GlassBorder, RoundedCornerShape(20.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0x1400E58C)), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0x0AFFFFFF)), contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.ChatBubble, null, tint = Accent, modifier = Modifier.size(16.dp))
             }
             Text("Komentar", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -65,7 +65,7 @@ fun CommentsSection(slug: String, modifier: Modifier = Modifier) {
         }
         // Input
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0xFF121815)).border(1.dp, GlassBorder, CircleShape), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0xFF151515)).border(1.dp, GlassBorder, CircleShape), contentAlignment = Alignment.Center) {
                 if (user?.photoUrl != null) AsyncImage(model = user.photoUrl.toString(), contentDescription = null, modifier = Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
                 else Text((user?.displayName?.take(1) ?: "A").uppercase(), color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
@@ -111,7 +111,7 @@ fun CommentsSection(slug: String, modifier: Modifier = Modifier) {
             else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (c in comments) {
                     Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0x0DFFFFFF)).border(1.dp, GlassBorder, RoundedCornerShape(12.dp)).padding(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
-                        Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0xFF121815)), contentAlignment = Alignment.Center) {
+                        Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0xFF151515)), contentAlignment = Alignment.Center) {
                             if (c.displayAvatar.isNotBlank()) AsyncImage(model = c.displayAvatar, contentDescription = null, modifier = Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
                             else Text(c.displayName.take(1).uppercase(), color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }

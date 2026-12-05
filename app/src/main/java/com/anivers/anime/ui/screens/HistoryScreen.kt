@@ -31,7 +31,7 @@ import com.anivers.anime.ui.components.GlassBackground
 import com.anivers.anime.ui.components.GlassTopBar
 import com.anivers.anime.ui.theme.GlassBg
 import com.anivers.anime.ui.theme.GlassBorder
-import com.anivers.anime.ui.theme.GoldPrimary
+import com.anivers.anime.ui.theme.Accent
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
 
@@ -69,7 +69,7 @@ fun HistoryScreen(onWatchClick: (String, String) -> Unit) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(GlassBg).border(1.dp, GlassBorder, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp)) {
-                        Text("${groupedAnime.size} anime", color = GoldPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("${groupedAnime.size} anime", color = Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                     TextButton(onClick = {
                         scope.launch {
@@ -89,7 +89,7 @@ fun HistoryScreen(onWatchClick: (String, String) -> Unit) {
                     EmptyState(
                         title = "Belum ada riwayat",
                         subtitle = "Tonton anime hingga progress tersimpan, akan muncul di sini. Login untuk sinkronisasi cloud.",
-                        icon = { Icon(Icons.Filled.History, contentDescription = null, tint = GoldPrimary, modifier = Modifier.size(28.dp)) }
+                        icon = { Icon(Icons.Filled.History, contentDescription = null, tint = Accent, modifier = Modifier.size(28.dp)) }
                     )
                 }
             } else {
@@ -110,11 +110,11 @@ fun HistoryScreen(onWatchClick: (String, String) -> Unit) {
                                 modifier = Modifier
                                     .size(78.dp, 104.dp)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(Color(0xFF14141A))
+                                    .background(Color(0xFF0B100D))
                             ) {
                                 AsyncImage(model = p.cover, contentDescription = p.judul, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                                 Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(4.dp).background(Color(0x66000000))) {
-                                    Box(modifier = Modifier.fillMaxHeight().fillMaxWidth((p.progress / 100f).coerceIn(0f, 1f)).background(GoldPrimary))
+                                    Box(modifier = Modifier.fillMaxHeight().fillMaxWidth((p.progress / 100f).coerceIn(0f, 1f)).background(Accent))
                                 }
                                 Box(modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).clip(RoundedCornerShape(50)).background(Color(0x99000000)).padding(horizontal = 6.dp, vertical = 3.dp)) {
                                     Text("${p.progress}%", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
@@ -123,7 +123,7 @@ fun HistoryScreen(onWatchClick: (String, String) -> Unit) {
                             }
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(p.judul.ifBlank { p.seriesUrl }, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, lineHeight = 15.sp)
-                                Text("Episode ${p.episode}", color = GoldPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                Text("Episode ${p.episode}", color = Accent, fontSize = 11.sp, fontWeight = FontWeight.Medium)
                                 Text("${fmtHistory(p.currentTime)} / ${fmtHistory(p.duration)}", color = Color(0xFFB8B8B8), fontSize = 11.sp)
                                 Text(formatDateHistory(p.updatedAt), color = Color(0xFF6B7280), fontSize = 10.sp)
                                 if (p.progress >= 90) {
@@ -134,13 +134,13 @@ fun HistoryScreen(onWatchClick: (String, String) -> Unit) {
                                     LinearProgressIndicator(
                                         progress = { p.progress / 100f },
                                         modifier = Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(50)),
-                                        color = GoldPrimary,
+                                        color = Accent,
                                         trackColor = Color(0x33FFFFFF)
                                     )
                                 }
                             }
-                            Box(modifier = Modifier.size(44.dp).clip(CircleShape).background(GoldPrimary), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color(0xFF030303), modifier = Modifier.size(22.dp))
+                            Box(modifier = Modifier.size(44.dp).clip(CircleShape).background(Accent), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color(0xFF050505), modifier = Modifier.size(22.dp))
                             }
                         }
                     }

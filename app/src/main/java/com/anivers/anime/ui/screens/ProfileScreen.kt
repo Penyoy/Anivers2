@@ -35,7 +35,7 @@ import com.anivers.anime.ui.components.GlassBackground
 import com.anivers.anime.ui.components.GlassTopBar
 import com.anivers.anime.ui.theme.GlassBg
 import com.anivers.anime.ui.theme.GlassBorder
-import com.anivers.anime.ui.theme.GoldPrimary
+import com.anivers.anime.ui.theme.Accent
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
@@ -164,13 +164,13 @@ fun ProfileScreen(onAuthSuccess: (() -> Unit)? = null, onNavigate: ((String) -> 
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(
-                        modifier = Modifier.size(88.dp).clip(CircleShape).background(Color(0x1AFFDB89)).border(2.dp, GoldPrimary.copy(alpha = 0.3f), CircleShape),
+                        modifier = Modifier.size(88.dp).clip(CircleShape).background(Color(0x1A00E58C)).border(2.dp, Accent.copy(alpha = 0.3f), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         if (user?.photoUrl != null) {
                             AsyncImage(model = user?.photoUrl.toString(), contentDescription = null, modifier = Modifier.fillMaxSize().clip(CircleShape))
                         } else {
-                            Text((user?.displayName?.take(1) ?: "U").uppercase(), color = GoldPrimary, fontWeight = FontWeight.Bold, fontSize = 28.sp)
+                            Text((user?.displayName?.take(1) ?: "U").uppercase(), color = Accent, fontWeight = FontWeight.Bold, fontSize = 28.sp)
                         }
                     }
                     Spacer(Modifier.height(12.dp))
@@ -202,8 +202,8 @@ fun ProfileScreen(onAuthSuccess: (() -> Unit)? = null, onNavigate: ((String) -> 
                 // Auth glass card
                 Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(GlassBg).border(1.dp, GlassBorder, RoundedCornerShape(24.dp)).padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(modifier = Modifier.size(40.dp).clip(CircleShape).background(Color(0x14FFDB89)), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Filled.Person, contentDescription = null, tint = GoldPrimary, modifier = Modifier.size(20.dp))
+                        Box(modifier = Modifier.size(40.dp).clip(CircleShape).background(Color(0x1400E58C)), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.Person, contentDescription = null, tint = Accent, modifier = Modifier.size(20.dp))
                         }
                         Column {
                             Text(if (isLogin) "Selamat Datang Kembali" else "Buat Akun Baru", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -271,16 +271,16 @@ fun ProfileScreen(onAuthSuccess: (() -> Unit)? = null, onNavigate: ((String) -> 
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = GoldPrimary, contentColor = Color(0xFF030303)),
+                        colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color(0xFF050505)),
                         shape = RoundedCornerShape(50.dp),
                         enabled = !loading
                     ) {
-                        if (loading) CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color(0xFF030303), strokeWidth = 2.dp) else Text(if (isLogin) "Masuk" else "Daftar", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        if (loading) CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color(0xFF050505), strokeWidth = 2.dp) else Text(if (isLogin) "Masuk" else "Daftar", fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.height(10.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                         Text(if (isLogin) "Belum punya akun? " else "Sudah punya akun? ", color = Color(0xFF8A8FA3), fontSize = 12.sp)
-                        Text(if (isLogin) "Daftar" else "Masuk", color = GoldPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { isLogin = !isLogin; error = "" })
+                        Text(if (isLogin) "Daftar" else "Masuk", color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { isLogin = !isLogin; error = "" })
                     }
                 }
             }
@@ -311,15 +311,15 @@ fun ProfileScreen(onAuthSuccess: (() -> Unit)? = null, onNavigate: ((String) -> 
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0x14FFDB89)), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Filled.VpnKey, contentDescription = null, tint = GoldPrimary, modifier = Modifier.size(18.dp))
+                    Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0x1400E58C)), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Filled.VpnKey, contentDescription = null, tint = Accent, modifier = Modifier.size(18.dp))
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Kunci Nonton", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                         Text("1 kunci = 1 anime permanen • Maks 6", color = Color(0xFF8A8FA3), fontSize = 11.sp)
                     }
                     Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(if (settings.isPremium) Color(0xFF22C55E) else GlassBg).border(1.dp, if (settings.isPremium) Color(0xFF22C55E) else GlassBorder, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp)) {
-                        Text(if (settings.isPremium) "Premium" else "${keysCount}/6", color = if (settings.isPremium) Color.White else GoldPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(if (settings.isPremium) "Premium" else "${keysCount}/6", color = if (settings.isPremium) Color.White else Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 if (settings.isPremium) {
@@ -333,7 +333,7 @@ fun ProfileScreen(onAuthSuccess: (() -> Unit)? = null, onNavigate: ((String) -> 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         repeat(6) { idx ->
                             Box(
-                                modifier = Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(50)).background(if (idx < keysCount) GoldPrimary else Color(0x33FFFFFF))
+                                modifier = Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(50)).background(if (idx < keysCount) Accent else Color(0x33FFFFFF))
                             )
                         }
                     }
@@ -366,20 +366,20 @@ fun ProfileScreen(onAuthSuccess: (() -> Unit)? = null, onNavigate: ((String) -> 
                             )
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = GoldPrimary, contentColor = Color(0xFF030303)),
+                        colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color(0xFF050505)),
                         shape = RoundedCornerShape(50.dp),
                         enabled = !adLoading && !showCountdown
                     ) {
-                        if (adLoading) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Color(0xFF030303))
+                        if (adLoading) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Color(0xFF050505))
                         else Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(if (adLoading) "Memuat Iklan..." else if (showCountdown) "Countdown $countdown detik..." else "Tonton Iklan 30s (+3 Kunci)", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
                     if (showCountdown) {
-                        Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0x1AFFDB89)).border(1.dp, GoldPrimary, RoundedCornerShape(12.dp)).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("Menunggu $countdown detik...", color = GoldPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0x1A00E58C)).border(1.dp, Accent, RoundedCornerShape(12.dp)).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("Menunggu $countdown detik...", color = Accent, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(6.dp))
-                            LinearProgressIndicator(progress = { (40 - countdown) / 40f }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)), color = GoldPrimary, trackColor = Color(0x33FFFFFF))
+                            LinearProgressIndicator(progress = { (40 - countdown) / 40f }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)), color = Accent, trackColor = Color(0x33FFFFFF))
                             Spacer(Modifier.height(6.dp))
                             Text("Tetap di halaman ini, ${com.anivers.anime.utils.Constants.COUNTDOWN_REWARD_KEYS} kunci akan diberikan otomatis", color = Color(0xFFB8B8B8), fontSize = 11.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                             Spacer(Modifier.height(8.dp))
@@ -394,7 +394,7 @@ fun ProfileScreen(onAuthSuccess: (() -> Unit)? = null, onNavigate: ((String) -> 
                     for ((plan, price, label) in listOf(Triple("1m", "10rb", "1 Bulan"), Triple("3m", "25rb", "3 Bulan"), Triple("5m", "50rb", "5 Bulan"))) {
                         val selected = settings.premiumPlan == plan && settings.isPremium
                         Column(
-                            modifier = Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(if (selected) Color(0xFFFFDB89) else GlassBg).border(1.dp, if (selected) GoldPrimary else GlassBorder, RoundedCornerShape(14.dp)).clickable {
+                            modifier = Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(if (selected) Color(0xFF00E58C) else GlassBg).border(1.dp, if (selected) Accent else GlassBorder, RoundedCornerShape(14.dp)).clickable {
                                 scope.launch {
                                     val res = premiumRepo.purchase(plan)
                                     if (res.isSuccess) android.widget.Toast.makeText(context, "Premium $label aktif!", android.widget.Toast.LENGTH_SHORT).show()
@@ -403,9 +403,9 @@ fun ProfileScreen(onAuthSuccess: (() -> Unit)? = null, onNavigate: ((String) -> 
                             }.padding(10.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text(label, color = if (selected) Color(0xFF030303) else Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Text("Rp$price", color = if (selected) Color(0xFF030303) else GoldPrimary, fontSize = 11.sp)
-                            Text(if (plan=="1m") "30 hari" else if (plan=="3m") "90 hari" else "150 hari", color = if (selected) Color(0xFF030303).copy(0.7f) else Color(0xFF8A8FA3), fontSize = 10.sp)
+                            Text(label, color = if (selected) Color(0xFF050505) else Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("Rp$price", color = if (selected) Color(0xFF050505) else Accent, fontSize = 11.sp)
+                            Text(if (plan=="1m") "30 hari" else if (plan=="3m") "90 hari" else "150 hari", color = if (selected) Color(0xFF050505).copy(0.7f) else Color(0xFF8A8FA3), fontSize = 10.sp)
                         }
                     }
                 }
@@ -439,7 +439,7 @@ fun ProfileScreen(onAuthSuccess: (() -> Unit)? = null, onNavigate: ((String) -> 
 
             TextButton(onClick = {
                 if (email.isNotBlank()) auth.sendPasswordResetEmail(email).addOnCompleteListener { t -> error = if (t.isSuccessful) "Link reset dikirim ke $email" else mapAuthError(t.exception?.message ?: "Gagal") } else error = "Isi email dulu untuk reset password"
-            }) { Text("Lupa Password?", color = GoldPrimary, fontSize = 12.sp) }
+            }) { Text("Lupa Password?", color = Accent, fontSize = 12.sp) }
 
             Text("Anivers • v1.0.0 • Firebase ${if (user != null) "Connected" else "Offline"}", color = Color(0xFF3A3A3C), fontSize = 11.sp, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             Spacer(Modifier.height(8.dp))
@@ -451,8 +451,8 @@ fun ProfileScreen(onAuthSuccess: (() -> Unit)? = null, onNavigate: ((String) -> 
 private fun StatPill(value: String, label: String, icon: ImageVector) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0x0DFFFFFF)).border(1.dp, GlassBorder, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Icon(icon, contentDescription = null, tint = GoldPrimary, modifier = Modifier.size(12.dp))
-            Text(value, color = GoldPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Icon(icon, contentDescription = null, tint = Accent, modifier = Modifier.size(12.dp))
+            Text(value, color = Accent, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         }
         Text(label, color = Color(0xFFB8B8B8), fontSize = 10.sp)
     }
@@ -471,9 +471,9 @@ private fun GlassTextField(value: String, onValueChange: (String) -> Unit, label
             unfocusedContainerColor = Color(0x0AFFFFFF),
             focusedTextColor = Color.White,
             unfocusedTextColor = Color.White,
-            focusedBorderColor = GoldPrimary.copy(alpha = 0.5f),
+            focusedBorderColor = Accent.copy(alpha = 0.5f),
             unfocusedBorderColor = GlassBorder,
-            focusedLabelColor = GoldPrimary,
+            focusedLabelColor = Accent,
             unfocusedLabelColor = Color(0xFF8A8FA3)
         ),
         shape = RoundedCornerShape(14.dp),
@@ -486,8 +486,8 @@ private fun GlassTextField(value: String, onValueChange: (String) -> Unit, label
 private fun GlassSettingsCard(settings: com.anivers.anime.data.local.AppSettings, store: SettingsStore, scope: kotlinx.coroutines.CoroutineScope) {
     Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(GlassBg).border(1.dp, GlassBorder, RoundedCornerShape(20.dp)).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0x14FFDB89)), contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.Settings, contentDescription = null, tint = GoldPrimary, modifier = Modifier.size(18.dp))
+            Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0x1400E58C)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Settings, contentDescription = null, tint = Accent, modifier = Modifier.size(18.dp))
             }
             Text("Pengaturan", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         }
@@ -502,9 +502,9 @@ private fun GlassSettingsCard(settings: com.anivers.anime.data.local.AppSettings
             var expanded by remember { mutableStateOf(false) }
             Box {
                 OutlinedButton(onClick = { expanded = true }, shape = RoundedCornerShape(50.dp), border = androidx.compose.foundation.BorderStroke(1.dp, GlassBorder)) {
-                    Text(settings.quality, color = GoldPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(settings.quality, color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
-                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = Color(0xFF1E1E24)) {
+                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = Color(0xFF121815)) {
                     for (q in listOf("480p", "720p", "1080p")) DropdownMenuItem(text = { Text(q, color = Color.White) }, onClick = { scope.launch { store.updateQuality(q) }; expanded = false })
                 }
             }
@@ -524,7 +524,7 @@ private fun SettingRowGlass(title: String, subtitle: String, checked: Boolean, o
             Text(title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             Text(subtitle, color = Color(0xFF8A8FA3), fontSize = 11.sp)
         }
-        Switch(checked = checked, onCheckedChange = onChange, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = GoldPrimary, uncheckedTrackColor = Color(0x33FFFFFF), uncheckedThumbColor = Color.White))
+        Switch(checked = checked, onCheckedChange = onChange, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = Accent, uncheckedTrackColor = Color(0x33FFFFFF), uncheckedThumbColor = Color.White))
     }
 }
 
@@ -537,7 +537,7 @@ private fun ProfileMenuItem(icon: ImageVector, title: String, subtitle: String, 
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(modifier = Modifier.size(36.dp).clip(CircleShape).background(Color(0x0DFFFFFF)).border(1.dp, GlassBorder, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, tint = GoldPrimary, modifier = Modifier.size(18.dp))
+                Icon(icon, contentDescription = null, tint = Accent, modifier = Modifier.size(18.dp))
             }
             Column {
                 Text(title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)

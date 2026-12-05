@@ -23,7 +23,7 @@ import com.anivers.anime.ui.components.GlassBackground
 import com.anivers.anime.ui.components.GlassTopBar
 import com.anivers.anime.ui.theme.GlassBg
 import com.anivers.anime.ui.theme.GlassBorder
-import com.anivers.anime.ui.theme.GoldPrimary
+import com.anivers.anime.ui.theme.Accent
 import com.anivers.anime.viewmodel.ExploreViewModel
 import com.anivers.anime.viewmodel.HomeViewModel
 
@@ -95,7 +95,7 @@ fun ExploreScreen(
                     item {
                         Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             if (loading) {
-                                Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = GoldPrimary) }
+                                Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Accent) }
                             } else if (filteredList.isEmpty()) {
                                 Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -140,11 +140,11 @@ fun ExploreScreen(
                             }
                             Spacer(Modifier.height(6.dp))
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Box(Modifier.width(3.dp).height(16.dp).clip(RoundedCornerShape(50)).background(GoldPrimary))
+                                Box(Modifier.width(3.dp).height(16.dp).clip(RoundedCornerShape(50)).background(Accent))
                                 Text("Rekomendasi Lain", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                             }
                             if (loading) {
-                                Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = GoldPrimary) }
+                                Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Accent) }
                             } else {
                                 val list = if (filteredList.isNotEmpty()) filteredList else rekomendasi
                                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

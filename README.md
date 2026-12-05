@@ -31,6 +31,21 @@ API: langsung `https://apps.animekita.org/api/v1.2.5` via Retrofit+OkHttp dengan
 
 ---
 
+## 1b. UI Redesign — Dark Cinematic
+
+Antarmuka sudah dirombak total dengan identitas visual baru:
+
+* **Palet:** kanvas hitam murni `#050505`, aksen emerald `#00E58C`, tipografi putih/abu, border tipis low-opacity. Tidak lagi memakai aksen emas.
+* **Lighting:** `GlassBackground` melukis ambient glow, god rays sangat tipis dan vignette dalam **satu Canvas statis** di belakang konten (tanpa animasi mahal / blur berlebih).
+* **Home:** header minimal (avatar → Profile, badge level/kunci, ikon Search), thin illuminated divider, carousel featured (`HorizontalPager`), lalu rail poster: Lanjut Nonton, Sedang Tayang, Trending, Most Watched, Jelajahi Genre, Rekomendasi, Baru Rilis. Semua data berasal dari endpointexisting — tidak ada data palsu.
+* **Kartu:** poster portrait, radius konsisten, overlay gradien, badge episode/rating, play affordance saat ditekan, state loading/error/empty.
+* **Komponen bersama:** `Common.kt`, `AnimeCard.kt`, `BottomBar.kt`, `Theme.kt` dipakai ulang oleh semua layar agar konsisten. Bottom bar kini memakai edge illuminate tipis, bukan shadow tebal.
+* **Responsif:** ukuran kartu & hero menyesuaikan lebar layar (`LocalConfiguration`), minimal 320 dp hingga tablet/desktop.
+
+Semua integrasi API, Firebase Auth, Firestore, Ads/keys/premium dan Media3 tetap dipertahankan. Detail keamanan ada di `SECURITY.md`.
+
+---
+
 ## 2. Requirements
 
 * Android SDK 35, JDK 17

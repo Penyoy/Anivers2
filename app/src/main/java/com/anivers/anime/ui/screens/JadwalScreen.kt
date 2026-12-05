@@ -27,7 +27,7 @@ import com.anivers.anime.data.repository.AnimeRepository
 import com.anivers.anime.ui.components.*
 import com.anivers.anime.ui.theme.GlassBg
 import com.anivers.anime.ui.theme.GlassBorder
-import com.anivers.anime.ui.theme.GoldPrimary
+import com.anivers.anime.ui.theme.Accent
 import kotlinx.coroutines.launch
 
 @Composable
@@ -83,21 +83,21 @@ fun JadwalScreen(onAnimeClick: (String) -> Unit) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
                             .clip(RoundedCornerShape(16.dp))
-                            .background(if (sel) GoldPrimary else GlassBg)
-                            .border(1.dp, if (sel) GoldPrimary else GlassBorder, RoundedCornerShape(16.dp))
+                            .background(if (sel) Accent else GlassBg)
+                            .border(1.dp, if (sel) Accent else GlassBorder, RoundedCornerShape(16.dp))
                             .clickable { active = idx }
                             .padding(horizontal = 16.dp, vertical = 10.dp)
                     ) {
                         Text(
                             label.replaceFirstChar { it.uppercase() },
-                            color = if (sel) Color(0xFF030303) else Color.White,
+                            color = if (sel) Color(0xFF050505) else Color.White,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold
                         )
-                        Text(d.date?.take(5) ?: "", color = if (sel) Color(0xFF030303).copy(alpha = 0.7f) else Color(0xFF8A8FA3), fontSize = 10.sp)
+                        Text(d.date?.take(5) ?: "", color = if (sel) Color(0xFF050505).copy(alpha = 0.7f) else Color(0xFF8A8FA3), fontSize = 10.sp)
                         if (sel) {
                             Spacer(Modifier.height(4.dp))
-                            Box(Modifier.size(4.dp).clip(CircleShape).background(Color(0xFF030303)))
+                            Box(Modifier.size(4.dp).clip(CircleShape).background(Color(0xFF050505)))
                         }
                     }
                 }
@@ -114,7 +114,7 @@ fun JadwalScreen(onAnimeClick: (String) -> Unit) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(dayName, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                Text("${list.size} anime", color = GoldPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                Text("${list.size} anime", color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Medium)
             }
             Spacer(Modifier.height(12.dp))
 
@@ -134,20 +134,20 @@ fun JadwalScreen(onAnimeClick: (String) -> Unit) {
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(modifier = Modifier.size(64.dp, 84.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF14141A))) {
+                            Box(modifier = Modifier.size(64.dp, 84.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF0B100D))) {
                                 AsyncImage(model = a.cover, contentDescription = a.animeName, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                             }
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(a.animeName ?: "", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, lineHeight = 15.sp)
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x14FFDB89)).padding(horizontal = 8.dp, vertical = 3.dp)) {
-                                        Text(dayName.take(3), color = GoldPrimary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x1400E58C)).padding(horizontal = 8.dp, vertical = 3.dp)) {
+                                        Text(dayName.take(3), color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     }
                                     Text("Update terbaru", color = Color(0xFF8A8FA3), fontSize = 11.sp)
                                 }
                             }
-                            Box(modifier = Modifier.size(40.dp).clip(CircleShape).background(GoldPrimary), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Filled.Refresh, contentDescription = null, tint = Color(0xFF030303), modifier = Modifier.size(16.dp))
+                            Box(modifier = Modifier.size(40.dp).clip(CircleShape).background(Accent), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Filled.Refresh, contentDescription = null, tint = Color(0xFF050505), modifier = Modifier.size(16.dp))
                             }
                         }
                     }

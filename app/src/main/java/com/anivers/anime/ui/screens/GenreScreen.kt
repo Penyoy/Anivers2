@@ -27,7 +27,7 @@ import com.anivers.anime.ui.components.ErrorState
 import com.anivers.anime.ui.components.GlassBackground
 import com.anivers.anime.ui.theme.GlassBg
 import com.anivers.anime.ui.theme.GlassBorder
-import com.anivers.anime.ui.theme.GoldPrimary
+import com.anivers.anime.ui.theme.Accent
 import kotlinx.coroutines.launch
 
 @Composable
@@ -71,14 +71,14 @@ fun GenreScreen(slug: String, onAnimeClick: (String) -> Unit, onBack: () -> Unit
                     Text(slug.replace("-", " ").split(" ").joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } }, color = Color.White, fontSize = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                     Text("${list.size} anime • Genre", color = Color(0xFF8A8FA3), fontSize = 11.sp)
                 }
-                Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(GoldPrimary).padding(horizontal = 12.dp, vertical = 6.dp)) {
-                    Text(slug.take(12), color = Color(0xFF030303), fontSize = 11.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(Accent).padding(horizontal = 12.dp, vertical = 6.dp)) {
+                    Text(slug.take(12), color = Color(0xFF050505), fontSize = 11.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 }
             }
 
             // hero glass
             Box(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(Color(0x33FFDB89), Color(0x1A7C3AED)))).border(1.dp, GlassBorder, RoundedCornerShape(20.dp)).padding(16.dp)
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(Color(0x3300E58C), Color(0x1A7C3AED)))).border(1.dp, GlassBorder, RoundedCornerShape(20.dp)).padding(16.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(slug.replace("-", " ").uppercase(), color = Color.White, fontSize = 13.sp, letterSpacing = 1.2.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
@@ -89,14 +89,14 @@ fun GenreScreen(slug: String, onAnimeClick: (String) -> Unit, onBack: () -> Unit
             Spacer(Modifier.height(12.dp))
 
             if (loading && list.isEmpty()) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = GoldPrimary) }
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Accent) }
             } else if (list.isEmpty()) {
                 Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     if (error != null) ErrorState(message = error!!, onRetry = { load(true) }) else {
                         Text("Belum ada anime", color = Color.White, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                         Text("Tidak ada anime untuk $slug", color = Color(0xFF8A8FA3), fontSize = 12.sp)
                         Spacer(Modifier.height(12.dp))
-                        Button(onClick = { load(true) }, colors = ButtonDefaults.buttonColors(containerColor = GoldPrimary, contentColor = Color(0xFF030303)), shape = RoundedCornerShape(50.dp)) { Text("Coba Lagi") }
+                        Button(onClick = { load(true) }, colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color(0xFF050505)), shape = RoundedCornerShape(50.dp)) { Text("Coba Lagi") }
                     }
                 }
             } else {

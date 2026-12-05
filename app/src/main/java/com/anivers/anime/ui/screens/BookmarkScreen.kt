@@ -31,7 +31,7 @@ import com.anivers.anime.ui.components.GlassBackground
 import com.anivers.anime.ui.components.GlassTopBar
 import com.anivers.anime.ui.theme.GlassBg
 import com.anivers.anime.ui.theme.GlassBorder
-import com.anivers.anime.ui.theme.GoldPrimary
+import com.anivers.anime.ui.theme.Accent
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
 
@@ -68,7 +68,7 @@ fun BookmarkScreen(onAnimeClick: (String) -> Unit) {
                     EmptyState(
                         title = "Login untuk koleksi",
                         subtitle = "Bookmark tersimpan di akun dan tersinkron ke semua perangkat. Buka tab Profile untuk login.",
-                        icon = { Icon(Icons.Filled.Bookmark, contentDescription = null, tint = GoldPrimary, modifier = Modifier.size(28.dp)) },
+                        icon = { Icon(Icons.Filled.Bookmark, contentDescription = null, tint = Accent, modifier = Modifier.size(28.dp)) },
                         actionText = "Buka Profile",
                         onAction = { android.widget.Toast.makeText(context, "Buka tab Profile untuk login", android.widget.Toast.LENGTH_SHORT).show() }
                     )
@@ -78,7 +78,7 @@ fun BookmarkScreen(onAnimeClick: (String) -> Unit) {
                     EmptyState(
                         title = "Belum ada yang disimpan",
                         subtitle = "Ketuk ikon bookmark pada anime favoritmu untuk menyimpannya di sini. Semua tersimpan otomatis ke cloud.",
-                        icon = { Icon(Icons.Filled.Bookmark, contentDescription = null, tint = GoldPrimary, modifier = Modifier.size(28.dp)) }
+                        icon = { Icon(Icons.Filled.Bookmark, contentDescription = null, tint = Accent, modifier = Modifier.size(28.dp)) }
                     )
                 }
             } else {
@@ -104,7 +104,7 @@ fun BookmarkScreen(onAnimeClick: (String) -> Unit) {
                             unfocusedContainerColor = Color.Transparent,
                             focusedTextColor = Color.White,
                             unfocusedTextColor = Color.White,
-                            focusedBorderColor = Color(0x33FFDB89),
+                            focusedBorderColor = Color(0x3300E58C),
                             unfocusedBorderColor = GlassBorder
                         ),
                         shape = RoundedCornerShape(50.dp),
@@ -115,7 +115,7 @@ fun BookmarkScreen(onAnimeClick: (String) -> Unit) {
                         OutlinedButton(onClick = { expanded = true }, shape = RoundedCornerShape(50.dp), border = androidx.compose.foundation.BorderStroke(1.dp, GlassBorder)) {
                             Text(sort, color = Color(0xFFAEB2C7), fontSize = 11.sp)
                         }
-                        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = Color(0xFF1E1E24)) {
+                        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = Color(0xFF121815)) {
                             DropdownMenuItem(text = { Text("Terbaru", color = Color.White) }, onClick = { sort = "newest"; expanded = false })
                             DropdownMenuItem(text = { Text("Terlama", color = Color.White) }, onClick = { sort = "oldest"; expanded = false })
                             DropdownMenuItem(text = { Text("A-Z", color = Color.White) }, onClick = { sort = "az"; expanded = false })
@@ -157,8 +157,8 @@ fun BookmarkScreen(onAnimeClick: (String) -> Unit) {
                             ) {
                                 AsyncImage(model = b.cover, contentDescription = b.judul, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                                 Box(modifier = Modifier.fillMaxWidth().height(64.dp).align(Alignment.BottomCenter).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color(0xAA000000)))))
-                                Box(modifier = Modifier.align(Alignment.TopStart).padding(8.dp).clip(RoundedCornerShape(50)).background(GoldPrimary).padding(horizontal = 8.dp, vertical = 3.dp)) {
-                                    Text("Saved", color = Color(0xFF030303), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Box(modifier = Modifier.align(Alignment.TopStart).padding(8.dp).clip(RoundedCornerShape(50)).background(Accent).padding(horizontal = 8.dp, vertical = 3.dp)) {
+                                    Text("Saved", color = Color(0xFF050505), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                 }
                                 Box(
                                     modifier = Modifier

@@ -50,7 +50,7 @@ import com.anivers.anime.data.repository.FirestoreRepository
 import com.anivers.anime.ui.components.CommentsSection
 import com.anivers.anime.ui.theme.GlassBg
 import com.anivers.anime.ui.theme.GlassBorder
-import com.anivers.anime.ui.theme.GoldPrimary
+import com.anivers.anime.ui.theme.Accent
 import com.anivers.anime.viewmodel.WatchViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -208,7 +208,7 @@ fun WatchScreen(
             when {
                 loading -> Box(Modifier.fillMaxWidth().height(240.dp).background(Color.Black), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        CircularProgressIndicator(color = GoldPrimary)
+                        CircularProgressIndicator(color = Accent)
                         Text("Memuat video...", color = Color(0xFF8A8FA3), fontSize = 12.sp)
                     }
                 }
@@ -219,7 +219,7 @@ fun WatchScreen(
                     Text("Gagal memuat video", color = Color.White, fontWeight = FontWeight.Bold)
                     Text(error ?: "", color = Color(0xFF8A8FA3), fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     Spacer(Modifier.height(6.dp))
-                    Button(onClick = { vm.load(seriesUrl, episode) }, colors = ButtonDefaults.buttonColors(containerColor = GoldPrimary, contentColor = Color(0xFF030303)), shape = RoundedCornerShape(50.dp)) {
+                    Button(onClick = { vm.load(seriesUrl, episode) }, colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color(0xFF050505)), shape = RoundedCornerShape(50.dp)) {
                         Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Coba Lagi", fontWeight = FontWeight.Bold)
                     }
                     OutlinedButton(onClick = onBack, shape = RoundedCornerShape(50.dp), border = androidx.compose.foundation.BorderStroke(1.dp, GlassBorder)) { Text("Kembali", color = Color.White) }
@@ -268,7 +268,7 @@ fun WatchScreen(
                                     Text("Terhenti di ${formatTime(savedTime)}", color = Color(0xFFAEB2C7), fontSize = 11.sp)
                                 }
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Button(onClick = { exoPlayer?.seekTo(savedTime * 1000); exoPlayer?.play(); showResume = false }, colors = ButtonDefaults.buttonColors(containerColor = GoldPrimary), shape = RoundedCornerShape(50.dp)) { Text("Lanjut", fontSize = 12.sp, color = Color(0xFF030303), fontWeight = FontWeight.Bold) }
+                                    Button(onClick = { exoPlayer?.seekTo(savedTime * 1000); exoPlayer?.play(); showResume = false }, colors = ButtonDefaults.buttonColors(containerColor = Accent), shape = RoundedCornerShape(50.dp)) { Text("Lanjut", fontSize = 12.sp, color = Color(0xFF050505), fontWeight = FontWeight.Bold) }
                                     OutlinedButton(onClick = { showResume = false }, shape = RoundedCornerShape(50.dp), border = androidx.compose.foundation.BorderStroke(1.dp, GlassBorder)) { Text("Awal", fontSize = 12.sp, color = Color.White) }
                                 }
                             }
@@ -280,8 +280,8 @@ fun WatchScreen(
                             Box(modifier = Modifier.size(52.dp).clip(CircleShape).background(Color(0x66000000)).border(1.dp, Color(0x33FFFFFF), CircleShape).clickable { exoPlayer?.seekTo((exoPlayer!!.currentPosition - 10000).coerceAtLeast(0)) }, contentAlignment = Alignment.Center) {
                                 Icon(Icons.Filled.Replay10, contentDescription = "-10s", tint = Color.White, modifier = Modifier.size(28.dp))
                             }
-                            Box(modifier = Modifier.size(68.dp).clip(CircleShape).background(GoldPrimary).clickable { exoPlayer?.let { if (it.isPlaying) it.pause() else it.play() } }, contentAlignment = Alignment.Center) {
-                                Icon(imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = null, tint = Color(0xFF030303), modifier = Modifier.size(36.dp))
+                            Box(modifier = Modifier.size(68.dp).clip(CircleShape).background(Accent).clickable { exoPlayer?.let { if (it.isPlaying) it.pause() else it.play() } }, contentAlignment = Alignment.Center) {
+                                Icon(imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = null, tint = Color(0xFF050505), modifier = Modifier.size(36.dp))
                             }
                             Box(modifier = Modifier.size(52.dp).clip(CircleShape).background(Color(0x66000000)).border(1.dp, Color(0x33FFFFFF), CircleShape).clickable { exoPlayer?.seekTo((exoPlayer!!.currentPosition + 10000).coerceAtMost(exoPlayer!!.duration)) }, contentAlignment = Alignment.Center) {
                                 Icon(Icons.Filled.Forward10, contentDescription = "+10s", tint = Color.White, modifier = Modifier.size(28.dp))
@@ -309,7 +309,7 @@ fun WatchScreen(
                                         else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
                                     }
                                 }, contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Filled.AspectRatio, contentDescription = "scale $resizeLabel", tint = if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT) Color.White else GoldPrimary, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Filled.AspectRatio, contentDescription = "scale $resizeLabel", tint = if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT) Color.White else Accent, modifier = Modifier.size(18.dp))
                                 }
                                 if (supportsPip) {
                                     Box(modifier = Modifier.size(36.dp).clip(CircleShape).background(Color(0x66000000)).border(1.dp, Color(0x1AFFFFFF), CircleShape).clickable { enterPip() }, contentAlignment = Alignment.Center) {
@@ -333,23 +333,23 @@ fun WatchScreen(
                                 value = prog,
                                 onValueChange = { v -> isUserSeeking = true; seekPos = v },
                                 onValueChangeFinished = { exoPlayer?.seekTo((seekPos * duration).toLong()); isUserSeeking = false },
-                                colors = SliderDefaults.colors(thumbColor = GoldPrimary, activeTrackColor = GoldPrimary, inactiveTrackColor = Color(0x44FFFFFF)),
+                                colors = SliderDefaults.colors(thumbColor = Accent, activeTrackColor = Accent, inactiveTrackColor = Color(0x44FFFFFF)),
                                 modifier = Modifier.fillMaxWidth().height(22.dp)
                             )
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Text("${formatTime(position / 1000)} / ${formatTime(duration / 1000)}", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium)
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Box(modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT) Color(0x33000000) else Color(0x33FFDB89)).border(1.dp, if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT) Color(0x33FFFFFF) else Color(0x33FFDB89), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp).clickable {
+                                    Box(modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT) Color(0x33000000) else Color(0x3300E58C)).border(1.dp, if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT) Color(0x33FFFFFF) else Color(0x3300E58C), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp).clickable {
                                         resizeMode = when (resizeMode) {
                                             AspectRatioFrameLayout.RESIZE_MODE_FIT -> AspectRatioFrameLayout.RESIZE_MODE_FILL
                                             AspectRatioFrameLayout.RESIZE_MODE_FILL -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                                             else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
                                         }
                                     }) {
-                                        Text(resizeLabel, color = if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT) Color.White else GoldPrimary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                        Text(resizeLabel, color = if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT) Color.White else Accent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                     }
-                                    Box(modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0x33FFDB89)).border(1.dp, Color(0x1AFFDB89), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp)) {
-                                        Text(quality, color = GoldPrimary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    Box(modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0x3300E58C)).border(1.dp, Color(0x1A00E58C), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp)) {
+                                        Text(quality, color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     }
                                     Box(modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0x33000000)).padding(horizontal = 6.dp, vertical = 2.dp)) {
                                         Text("Server ${currentServer + 1}", color = Color.White, fontSize = 10.sp)
@@ -361,11 +361,11 @@ fun WatchScreen(
                 }
 
                 if (showQualitySheet) {
-                    ModalBottomSheet(onDismissRequest = { showQualitySheet = false }, containerColor = Color(0xFF14141A), contentColor = Color.White, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)) {
+                    ModalBottomSheet(onDismissRequest = { showQualitySheet = false }, containerColor = Color(0xFF0B100D), contentColor = Color.White, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)) {
                         Column(modifier = Modifier.fillMaxWidth().padding(20.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Box(modifier = Modifier.size(36.dp).clip(CircleShape).background(Color(0x14FFDB89)), contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Filled.Tune, contentDescription = null, tint = GoldPrimary, modifier = Modifier.size(18.dp))
+                                Box(modifier = Modifier.size(36.dp).clip(CircleShape).background(Color(0x1400E58C)), contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Filled.Tune, contentDescription = null, tint = Accent, modifier = Modifier.size(18.dp))
                                 }
                                 Column {
                                     Text("Kualitas & Server", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -377,8 +377,8 @@ fun WatchScreen(
                                 val resos = stream?.data?.firstOrNull()?.reso ?: emptyList()
                                 for (r in resos) {
                                     val sel = r == quality
-                                    Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(if (sel) GoldPrimary else GlassBg).border(1.dp, if (sel) GoldPrimary else GlassBorder, RoundedCornerShape(50)).clickable { vm.setQuality(r); showQualitySheet = false }.padding(horizontal = 16.dp, vertical = 10.dp)) {
-                                        Text(r, color = if (sel) Color(0xFF030303) else Color(0xFFAEB2C7), fontSize = 13.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal)
+                                    Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(if (sel) Accent else GlassBg).border(1.dp, if (sel) Accent else GlassBorder, RoundedCornerShape(50)).clickable { vm.setQuality(r); showQualitySheet = false }.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                                        Text(r, color = if (sel) Color(0xFF050505) else Color(0xFFAEB2C7), fontSize = 13.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal)
                                     }
                                 }
                             }
@@ -387,8 +387,8 @@ fun WatchScreen(
                                 val servers = stream?.data?.firstOrNull()?.streams?.get(quality) ?: emptyList()
                                 for ((idx, _) in servers.withIndex()) {
                                     val sel = idx == currentServer
-                                    Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(if (sel) GoldPrimary else GlassBg).border(1.dp, if (sel) GoldPrimary else GlassBorder, RoundedCornerShape(50)).clickable { currentServer = idx; showQualitySheet = false }.padding(horizontal = 14.dp, vertical = 8.dp)) {
-                                        Text("Server ${idx + 1}", color = if (sel) Color(0xFF030303) else Color(0xFFAEB2C7), fontSize = 13.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal)
+                                    Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(if (sel) Accent else GlassBg).border(1.dp, if (sel) Accent else GlassBorder, RoundedCornerShape(50)).clickable { currentServer = idx; showQualitySheet = false }.padding(horizontal = 14.dp, vertical = 8.dp)) {
+                                        Text("Server ${idx + 1}", color = if (sel) Color(0xFF050505) else Color(0xFFAEB2C7), fontSize = 13.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal)
                                     }
                                 }
                             }
@@ -401,11 +401,11 @@ fun WatchScreen(
                                 )) {
                                     val sel = resizeMode == mode
                                     Column(
-                                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if (sel) GoldPrimary else GlassBg).border(1.dp, if (sel) GoldPrimary else GlassBorder, RoundedCornerShape(12.dp)).clickable { resizeMode = mode; showQualitySheet = false }.padding(10.dp),
+                                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if (sel) Accent else GlassBg).border(1.dp, if (sel) Accent else GlassBorder, RoundedCornerShape(12.dp)).clickable { resizeMode = mode; showQualitySheet = false }.padding(10.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
-                                        Text(label, color = if (sel) Color(0xFF030303) else Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                        Text(desc, color = if (sel) Color(0xFF030303).copy(0.7f) else Color(0xFF8A8FA3), fontSize = 10.sp)
+                                        Text(label, color = if (sel) Color(0xFF050505) else Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                        Text(desc, color = if (sel) Color(0xFF050505).copy(0.7f) else Color(0xFF8A8FA3), fontSize = 10.sp)
                                     }
                                 }
                             }
@@ -440,7 +440,7 @@ fun WatchScreen(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(GlassBg).border(1.dp, GlassBorder, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp)) {
-                        Text("${series?.chapter?.size ?: 0} Episode", color = GoldPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("${series?.chapter?.size ?: 0} Episode", color = Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                     if (!series?.sinopsis.isNullOrEmpty()) Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(GlassBg).border(1.dp, GlassBorder, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp)) {
                         Text("Sinopsis tersedia", color = Color(0xFF8A8FA3), fontSize = 11.sp)
@@ -452,7 +452,7 @@ fun WatchScreen(
                     Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(GlassBg).border(1.dp, GlassBorder, RoundedCornerShape(16.dp)).clickable { expanded = !expanded; sinopsisExpanded = expanded }.padding(14.dp)) {
                         Text(series!!.sinopsis!!, color = Color(0xFFC7CAD6), fontSize = 13.sp, lineHeight = 18.sp, maxLines = if (expanded) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis)
                         Spacer(Modifier.height(6.dp))
-                        Text(if (expanded) "Ciutkan ▲" else "Selengkapnya ▼", color = GoldPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable { expanded = !expanded; sinopsisExpanded = expanded })
+                        Text(if (expanded) "Ciutkan ▲" else "Selengkapnya ▼", color = Accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable { expanded = !expanded; sinopsisExpanded = expanded })
                     }
                 }
 
@@ -473,11 +473,11 @@ fun WatchScreen(
                         items(series!!.chapter!!) { ep ->
                             val isActive = ep.url == episode
                             Box(
-                                modifier = Modifier.size(48.dp, 40.dp).clip(RoundedCornerShape(10.dp)).background(if (isActive) GoldPrimary else GlassBg).border(1.dp, if (isActive) GoldPrimary else GlassBorder, RoundedCornerShape(10.dp)).clickable {
+                                modifier = Modifier.size(48.dp, 40.dp).clip(RoundedCornerShape(10.dp)).background(if (isActive) Accent else GlassBg).border(1.dp, if (isActive) Accent else GlassBorder, RoundedCornerShape(10.dp)).clickable {
                                     if (!isActive && ep.url != null) onEpisodeClick(seriesUrl, ep.url)
                                 },
                                 contentAlignment = Alignment.Center
-                            ) { Text(ep.ch ?: "?", color = if (isActive) Color(0xFF030303) else Color(0xFF8A8FA3), fontSize = 12.sp, fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal) }
+                            ) { Text(ep.ch ?: "?", color = if (isActive) Color(0xFF050505) else Color(0xFF8A8FA3), fontSize = 12.sp, fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal) }
                         }
                     }
                     // Next/Prev buttons glass
@@ -488,7 +488,7 @@ fun WatchScreen(
                         if (prev != null) OutlinedButton(onClick = { onEpisodeClick(seriesUrl, prev.url ?: "") }, shape = RoundedCornerShape(50.dp), border = androidx.compose.foundation.BorderStroke(1.dp, GlassBorder), modifier = Modifier.weight(1f)) {
                             Icon(Icons.Filled.SkipPrevious, null, tint = Color.White, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Prev Ep ${prev.ch}", color = Color.White, fontSize = 12.sp)
                         } else Spacer(Modifier.weight(1f))
-                        if (next != null) Button(onClick = { onEpisodeClick(seriesUrl, next.url ?: "") }, colors = ButtonDefaults.buttonColors(containerColor = GoldPrimary, contentColor = Color(0xFF030303)), shape = RoundedCornerShape(50.dp), modifier = Modifier.weight(1f)) {
+                        if (next != null) Button(onClick = { onEpisodeClick(seriesUrl, next.url ?: "") }, colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color(0xFF050505)), shape = RoundedCornerShape(50.dp), modifier = Modifier.weight(1f)) {
                             Text("Next Ep ${next.ch}", fontWeight = FontWeight.Bold, fontSize = 12.sp); Spacer(Modifier.width(6.dp)); Icon(Icons.Filled.SkipNext, null, modifier = Modifier.size(16.dp))
                         } else Spacer(Modifier.weight(1f))
                     }

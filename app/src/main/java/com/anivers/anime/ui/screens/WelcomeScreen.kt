@@ -25,8 +25,8 @@ fun WelcomeScreen(
     onLoginClick: () -> Unit,
     onGuestClick: () -> Unit
 ) {
-    Box(modifier = Modifier.fillMaxSize().background(Color(0xFF030303))) {
-        Box(modifier = Modifier.size(500.dp).align(Alignment.TopCenter).offset(y = (-120).dp).background(Brush.radialGradient(listOf(Color(0x33FFDB89), Color.Transparent), radius = 500f)).blur(40.dp))
+    Box(modifier = Modifier.fillMaxSize().background(Color(0xFF050505))) {
+        Box(modifier = Modifier.size(500.dp).align(Alignment.TopCenter).offset(y = (-120).dp).background(Brush.radialGradient(listOf(Color(0x3300E58C), Color.Transparent), radius = 500f)).blur(40.dp))
         Box(modifier = Modifier.size(420.dp).align(Alignment.BottomEnd).offset(x = 80.dp, y = 80.dp).background(Brush.radialGradient(listOf(Color(0x1A7C3AED), Color.Transparent), radius = 420f)).blur(30.dp))
 
         Column(
@@ -39,7 +39,7 @@ fun WelcomeScreen(
                     modifier = Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(28.dp)).background(Color(0x0DFFFFFF)).border(1.dp, GlassBorder, RoundedCornerShape(28.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Box(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x14FFDB89), Color.Transparent))))
+                    Box(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x1400E58C), Color.Transparent))))
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Image(
                             painter = painterResource(id = com.anivers.anime.R.drawable.ic_launcher),
@@ -48,9 +48,9 @@ fun WelcomeScreen(
                             contentScale = androidx.compose.ui.layout.ContentScale.Crop
                         )
                         Spacer(Modifier.height(12.dp))
-                        Text("Anivers", color = Color(0xFFFFDB89), fontSize = 26.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+                        Text("Anivers", color = Color(0xFF00E58C), fontSize = 26.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
                         Spacer(Modifier.height(8.dp))
-                        Box(modifier = Modifier.width(32.dp).height(2.dp).clip(RoundedCornerShape(50)).background(Color(0xFFFFDB89)))
+                        Box(modifier = Modifier.width(32.dp).height(2.dp).clip(RoundedCornerShape(50)).background(Color(0xFF00E58C)))
                     }
                 }
                 Spacer(Modifier.height(24.dp))
@@ -63,7 +63,7 @@ fun WelcomeScreen(
                 Button(
                     onClick = onLoginClick,
                     modifier = Modifier.fillMaxWidth().height(52.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFDB89), contentColor = Color(0xFF030303)),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00E58C), contentColor = Color(0xFF050505)),
                     shape = RoundedCornerShape(16.dp)
                 ) { Text("Masuk / Daftar", fontWeight = FontWeight.Bold, fontSize = 15.sp) }
                 OutlinedButton(

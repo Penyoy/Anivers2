@@ -24,7 +24,7 @@ import com.anivers.anime.data.model.Comment
 import com.anivers.anime.data.repository.AnimeRepository
 import com.anivers.anime.ui.theme.GlassBg
 import com.anivers.anime.ui.theme.GlassBorder
-import com.anivers.anime.ui.theme.GoldPrimary
+import com.anivers.anime.ui.theme.Accent
 import kotlinx.coroutines.launch
 
 @Composable
@@ -53,21 +53,21 @@ fun CommentsSection(slug: String, modifier: Modifier = Modifier) {
 
     Column(modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(GlassBg).border(1.dp, GlassBorder, RoundedCornerShape(20.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0x14FFDB89)), contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.ChatBubble, null, tint = GoldPrimary, modifier = Modifier.size(16.dp))
+            Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0x1400E58C)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.ChatBubble, null, tint = Accent, modifier = Modifier.size(16.dp))
             }
             Text("Komentar", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(GlassBg).border(1.dp, GlassBorder, RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 3.dp)) {
-                Text("${comments.size}", color = GoldPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("${comments.size}", color = Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = { load() }) { Text("Refresh", color = GoldPrimary, fontSize = 11.sp) }
+            TextButton(onClick = { load() }) { Text("Refresh", color = Accent, fontSize = 11.sp) }
         }
         // Input
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0xFF1E1E24)).border(1.dp, GlassBorder, CircleShape), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0xFF121815)).border(1.dp, GlassBorder, CircleShape), contentAlignment = Alignment.Center) {
                 if (user?.photoUrl != null) AsyncImage(model = user.photoUrl.toString(), contentDescription = null, modifier = Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
-                else Text((user?.displayName?.take(1) ?: "A").uppercase(), color = GoldPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                else Text((user?.displayName?.take(1) ?: "A").uppercase(), color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             OutlinedTextField(
                 value = input,
@@ -75,7 +75,7 @@ fun CommentsSection(slug: String, modifier: Modifier = Modifier) {
                 placeholder = { Text("Tulis komentar untuk ${slug.take(30)}...", color = Color(0xFF6B7280), fontSize = 12.sp) },
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(50.dp),
-                colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = Color(0x0AFFFFFF), unfocusedContainerColor = Color(0x0AFFFFFF), focusedTextColor = Color.White, unfocusedTextColor = Color.White, focusedBorderColor = GoldPrimary.copy(0.5f), unfocusedBorderColor = GlassBorder),
+                colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = Color(0x0AFFFFFF), unfocusedContainerColor = Color(0x0AFFFFFF), focusedTextColor = Color.White, unfocusedTextColor = Color.White, focusedBorderColor = Accent.copy(0.5f), unfocusedBorderColor = GlassBorder),
                 singleLine = false,
                 maxLines = 3
             )
@@ -95,15 +95,15 @@ fun CommentsSection(slug: String, modifier: Modifier = Modifier) {
                     }
                 },
                 enabled = !sending && input.isNotBlank(),
-                modifier = Modifier.size(40.dp).clip(CircleShape).background(if (input.isNotBlank()) GoldPrimary else Color(0x33FFFFFF))
+                modifier = Modifier.size(40.dp).clip(CircleShape).background(if (input.isNotBlank()) Accent else Color(0x33FFFFFF))
             ) {
-                if (sending) CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = Color(0xFF030303))
-                else Icon(Icons.Filled.Send, null, tint = if (input.isNotBlank()) Color(0xFF030303) else Color.White, modifier = Modifier.size(18.dp))
+                if (sending) CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = Color(0xFF050505))
+                else Icon(Icons.Filled.Send, null, tint = if (input.isNotBlank()) Color(0xFF050505) else Color.White, modifier = Modifier.size(18.dp))
             }
         }
         // List
         when {
-            loading -> Box(Modifier.fillMaxWidth().height(60.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = GoldPrimary, modifier = Modifier.size(24.dp)) }
+            loading -> Box(Modifier.fillMaxWidth().height(60.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Accent, modifier = Modifier.size(24.dp)) }
             error != null -> Text("Gagal load: $error", color = Color(0xFFFCA5A5), fontSize = 11.sp)
             comments.isEmpty() -> Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0x0DFFFFFF)).padding(12.dp), contentAlignment = Alignment.Center) {
                 Text("Belum ada komentar untuk slug ini. Jadi yang pertama!", color = Color(0xFF8A8FA3), fontSize = 12.sp)
@@ -111,9 +111,9 @@ fun CommentsSection(slug: String, modifier: Modifier = Modifier) {
             else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (c in comments) {
                     Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0x0DFFFFFF)).border(1.dp, GlassBorder, RoundedCornerShape(12.dp)).padding(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
-                        Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0xFF1E1E24)), contentAlignment = Alignment.Center) {
+                        Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0xFF121815)), contentAlignment = Alignment.Center) {
                             if (c.displayAvatar.isNotBlank()) AsyncImage(model = c.displayAvatar, contentDescription = null, modifier = Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
-                            else Text(c.displayName.take(1).uppercase(), color = GoldPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            else Text(c.displayName.take(1).uppercase(), color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -46,7 +46,7 @@ import com.anivers.anime.data.repository.KeysRepository
 import com.anivers.anime.ui.components.CommentsSection
 import com.anivers.anime.ui.theme.GlassBg
 import com.anivers.anime.ui.theme.GlassBorder
-import com.anivers.anime.ui.theme.GoldPrimary
+import com.anivers.anime.ui.theme.Accent
 import com.anivers.anime.viewmodel.DetailViewModel
 import kotlinx.coroutines.launch
 
@@ -108,7 +108,7 @@ fun DetailScreen(
         when {
             loading -> Box(Modifier.fillMaxSize().statusBarsPadding(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    CircularProgressIndicator(color = GoldPrimary)
+                    CircularProgressIndicator(color = Accent)
                     Text("Memuat detail...", color = Color(0xFF8A8FA3), fontSize = 13.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         repeat(3) { ShimmerBox(modifier = Modifier.size(100.dp, 140.dp), corner = 16.dp) }
@@ -141,7 +141,7 @@ fun DetailScreen(
                             contentScale = ContentScale.Crop,
                             alpha = 0.38f
                         )
-                        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x33000000), Color(0xFF030303)))))
+                        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x33000000), Color(0xFF050505)))))
                         // extra radial glow
                         Box(Modifier.fillMaxWidth().height(200.dp).align(Alignment.TopCenter).background(Brush.radialGradient(listOf(Color(0x22FFDB89), Color.Transparent), radius = 600f)))
 
@@ -157,7 +157,7 @@ fun DetailScreen(
                             ) { Icon(Icons.Filled.ArrowBack, contentDescription = "Kembali", tint = Color.White, modifier = Modifier.size(20.dp)) }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Box(
-                                    modifier = Modifier.size(42.dp).clip(CircleShape).background(if (isBookmarked) GoldPrimary else Color(0x66000000)).border(1.dp, Color(0x1AFFFFFF), CircleShape).clickable {
+                                    modifier = Modifier.size(42.dp).clip(CircleShape).background(if (isBookmarked) Accent else Color(0x66000000)).border(1.dp, Color(0x1AFFFFFF), CircleShape).clickable {
                                         scope.launch {
                                             val id = d.id?.toString() ?: slug
                                             val url = d.seriesId ?: slug
@@ -167,7 +167,7 @@ fun DetailScreen(
                                     },
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(if (isBookmarked) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, contentDescription = null, tint = if (isBookmarked) Color(0xFF030303) else Color.White, modifier = Modifier.size(20.dp))
+                                    Icon(if (isBookmarked) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, contentDescription = null, tint = if (isBookmarked) Color(0xFF050505) else Color.White, modifier = Modifier.size(20.dp))
                                 }
                             }
                         }
@@ -182,10 +182,10 @@ fun DetailScreen(
                                 AsyncImage(model = d.cover, contentDescription = d.judul, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                                 // score badge
                                 if (!d.rating.isNullOrEmpty()) {
-                                    Box(modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).clip(RoundedCornerShape(50)).background(GoldPrimary).padding(horizontal = 7.dp, vertical = 3.dp)) {
+                                    Box(modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).clip(RoundedCornerShape(50)).background(Accent).padding(horizontal = 7.dp, vertical = 3.dp)) {
                                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                            Icon(Icons.Filled.Star, contentDescription = null, tint = Color(0xFF030303), modifier = Modifier.size(12.dp))
-                                            Text(d.rating, color = Color(0xFF030303), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                            Icon(Icons.Filled.Star, contentDescription = null, tint = Color(0xFF050505), modifier = Modifier.size(12.dp))
+                                            Text(d.rating, color = Color(0xFF050505), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }
@@ -208,7 +208,7 @@ fun DetailScreen(
                                     for ((idx, g) in (d.genre ?: emptyList()).take(3).withIndex()) {
                                         val slugG = d.genreurl?.getOrNull(idx) ?: g.lowercase()
                                         Box(Modifier.clip(RoundedCornerShape(50)).background(GlassBg).border(1.dp, GlassBorder, RoundedCornerShape(50)).clickable { onGenreClick(slugG) }.padding(horizontal = 10.dp, vertical = 6.dp)) {
-                                            Text(g, color = GoldPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                            Text(g, color = Accent, fontSize = 11.sp, fontWeight = FontWeight.Medium)
                                         }
                                     }
                                 }
@@ -221,7 +221,7 @@ fun DetailScreen(
                         Modifier.padding(horizontal = 16.dp, vertical = 16.dp).clip(RoundedCornerShape(20.dp)).background(GlassBg).border(1.dp, GlassBorder, RoundedCornerShape(20.dp)).padding(16.dp).animateContentSize()
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Box(Modifier.width(3.dp).height(16.dp).clip(RoundedCornerShape(50)).background(GoldPrimary))
+                            Box(Modifier.width(3.dp).height(16.dp).clip(RoundedCornerShape(50)).background(Accent))
                             Text("Sinopsis", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             if (!d.published.isNullOrEmpty()) Text("• ${d.published}", color = Color(0xFF8A8FA3), fontSize = 11.sp, modifier = Modifier.weight(1f))
                         }
@@ -229,7 +229,7 @@ fun DetailScreen(
                         if (!d.sinopsis.isNullOrBlank()) {
                             Text(text = d.sinopsis ?: "", color = Color(0xFFC7CAD6), fontSize = 13.sp, lineHeight = 18.sp, maxLines = if (synopsisExpanded) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis)
                             Spacer(Modifier.height(6.dp))
-                            Text(text = if (synopsisExpanded) "Ciutkan ▲" else "Selengkapnya ▼", color = GoldPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable { synopsisExpanded = !synopsisExpanded })
+                            Text(text = if (synopsisExpanded) "Ciutkan ▲" else "Selengkapnya ▼", color = Accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable { synopsisExpanded = !synopsisExpanded })
                         } else {
                             Text("Sinopsis tidak tersedia.", color = Color(0xFF8A8FA3), fontSize = 12.sp)
                         }
@@ -277,7 +277,7 @@ fun DetailScreen(
                                         }
                                     }
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = if (isUnlocked || settings.isPremium || keysCount > 0) GoldPrimary else Color(0xFF3A3A3C), contentColor = if (isUnlocked || settings.isPremium || keysCount > 0) Color(0xFF030303) else Color.White),
+                                colors = ButtonDefaults.buttonColors(containerColor = if (isUnlocked || settings.isPremium || keysCount > 0) Accent else Color(0xFF3A3A3C), contentColor = if (isUnlocked || settings.isPremium || keysCount > 0) Color(0xFF050505) else Color.White),
                                 shape = RoundedCornerShape(50.dp),
                                 modifier = Modifier.weight(1f).height(46.dp)
                             ) {
@@ -294,8 +294,8 @@ fun DetailScreen(
                                         isBookmarked = added
                                     }
                                 },
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = if (isBookmarked) GoldPrimary else Color.White),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, if (isBookmarked) GoldPrimary else GlassBorder),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = if (isBookmarked) Accent else Color.White),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, if (isBookmarked) Accent else GlassBorder),
                                 shape = RoundedCornerShape(50.dp),
                                 modifier = Modifier.height(46.dp)
                             ) {
@@ -315,7 +315,7 @@ fun DetailScreen(
 
                         Row(modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Box(Modifier.width(3.dp).height(16.dp).clip(RoundedCornerShape(50)).background(GoldPrimary))
+                                Box(Modifier.width(3.dp).height(16.dp).clip(RoundedCornerShape(50)).background(Accent))
                                 Text("Episode ${sorted.size}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                             }
                             if (d.status == "Ongoing") Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x1422C55E)).padding(horizontal = 8.dp, vertical = 3.dp)) {
@@ -329,9 +329,9 @@ fun DetailScreen(
                                 items(chunks.size) { idx ->
                                     val sel = idx == selectedChunk
                                     Box(
-                                        Modifier.clip(RoundedCornerShape(50)).background(if (sel) GoldPrimary else GlassBg).border(1.dp, if (sel) GoldPrimary else GlassBorder, RoundedCornerShape(50)).clickable { selectedChunk = idx }.padding(horizontal = 14.dp, vertical = 8.dp)
+                                        Modifier.clip(RoundedCornerShape(50)).background(if (sel) Accent else GlassBg).border(1.dp, if (sel) Accent else GlassBorder, RoundedCornerShape(50)).clickable { selectedChunk = idx }.padding(horizontal = 14.dp, vertical = 8.dp)
                                     ) {
-                                        Text("${idx * chunkSize + 1}-${minOf((idx + 1) * chunkSize, sorted.size)}", color = if (sel) Color(0xFF030303) else Color(0xFFB8B8B8), fontSize = 12.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal)
+                                        Text("${idx * chunkSize + 1}-${minOf((idx + 1) * chunkSize, sorted.size)}", color = if (sel) Color(0xFF050505) else Color(0xFFB8B8B8), fontSize = 12.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal)
                                     }
                                 }
                             }
@@ -347,7 +347,7 @@ fun DetailScreen(
                                     watched = prog != null && prog.progress > 5
                                 }
                                 Row(
-                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(GlassBg).border(1.dp, if (watched) Color(0x33FFDB89) else if (!isUnlocked && !settings.isPremium) Color(0x33FF5F5F) else GlassBorder, RoundedCornerShape(16.dp)).clickable {
+                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(GlassBg).border(1.dp, if (watched) Color(0x3300E58C) else if (!isUnlocked && !settings.isPremium) Color(0x33FF5F5F) else GlassBorder, RoundedCornerShape(16.dp)).clickable {
                                         scope.launch {
                                             if (isUnlocked || settings.isPremium) onEpisodeClick(d.seriesId ?: slug, ep.url ?: "")
                                             else if (keysCount > 0) {
@@ -359,20 +359,20 @@ fun DetailScreen(
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     Box(
-                                        Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(if (watched) Color(0x33FFDB89) else Color(0xFF1E1E24)).border(1.dp, if (watched) Color(0x33FFDB89) else GlassBorder, RoundedCornerShape(12.dp)),
+                                        Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(if (watched) Color(0x3300E58C) else Color(0xFF121815)).border(1.dp, if (watched) Color(0x3300E58C) else GlassBorder, RoundedCornerShape(12.dp)),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        Text(ep.ch ?: "?", color = if (watched) GoldPrimary else Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                        Text(ep.ch ?: "?", color = if (watched) Accent else Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                     }
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         Text("Episode ${ep.ch}", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                                         Text(ep.date ?: "", color = Color(0xFF8A8FA3), fontSize = 11.sp)
-                                        if (watched) Text("Sudah ditonton", color = GoldPrimary, fontSize = 10.sp)
+                                        if (watched) Text("Sudah ditonton", color = Accent, fontSize = 10.sp)
                                     }
                                     if (!isUnlocked && !settings.isPremium) Icon(Icons.Filled.Lock, contentDescription = null, tint = Color(0xFFFF5F5F), modifier = Modifier.size(16.dp))
-                                    else if (watched) Box(Modifier.size(8.dp).clip(CircleShape).background(GoldPrimary))
-                                    Box(Modifier.size(32.dp).clip(CircleShape).background(if (watched) GoldPrimary else if (!isUnlocked && !settings.isPremium) Color(0x33FF5F5F) else Color(0x14FFFFFF)), contentAlignment = Alignment.Center) {
-                                        Icon(if (!isUnlocked && !settings.isPremium) Icons.Filled.Lock else Icons.Filled.PlayArrow, contentDescription = null, tint = if (watched) Color(0xFF030303) else if (!isUnlocked && !settings.isPremium) Color(0xFFFF5F5F) else Color.White, modifier = Modifier.size(16.dp))
+                                    else if (watched) Box(Modifier.size(8.dp).clip(CircleShape).background(Accent))
+                                    Box(Modifier.size(32.dp).clip(CircleShape).background(if (watched) Accent else if (!isUnlocked && !settings.isPremium) Color(0x33FF5F5F) else Color(0x14FFFFFF)), contentAlignment = Alignment.Center) {
+                                        Icon(if (!isUnlocked && !settings.isPremium) Icons.Filled.Lock else Icons.Filled.PlayArrow, contentDescription = null, tint = if (watched) Color(0xFF050505) else if (!isUnlocked && !settings.isPremium) Color(0xFFFF5F5F) else Color.White, modifier = Modifier.size(16.dp))
                                     }
                                 }
                             }
@@ -388,7 +388,7 @@ fun DetailScreen(
                     if (showLockDialog) {
                         AlertDialog(
                             onDismissRequest = { showLockDialog = false },
-                            containerColor = Color(0xFF1A1A1E),
+                            containerColor = Color(0xFF101613),
                             titleContentColor = Color.White,
                             textContentColor = Color(0xFFB8B8B8),
                             title = { Text("Terkunci", fontWeight = FontWeight.Bold) },
@@ -396,10 +396,10 @@ fun DetailScreen(
                                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text("Anime ini butuh 1 kunci (permanen) untuk dibuka. Kunci mu: ${keysCount}/6", fontSize = 13.sp)
                                     if (showDetailCountdown) {
-                                        Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0x1AFFDB89)).border(1.dp, GoldPrimary, RoundedCornerShape(10.dp)).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Text("Menunggu $detailCountdown detik...", color = GoldPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                        Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0x1A00E58C)).border(1.dp, Accent, RoundedCornerShape(10.dp)).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text("Menunggu $detailCountdown detik...", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                             Spacer(Modifier.height(4.dp))
-                                            LinearProgressIndicator(progress = { (40 - detailCountdown) / 40f }, modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(50)), color = GoldPrimary, trackColor = Color(0x33FFFFFF))
+                                            LinearProgressIndicator(progress = { (40 - detailCountdown) / 40f }, modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(50)), color = Accent, trackColor = Color(0x33FFFFFF))
                                             Text("Jika ada iklan: 30s = 3 kunci. Jika tidak: 40s = 3 kunci. Maks 6.", color = Color(0xFFB8B8B8), fontSize = 10.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                                         }
                                     } else {
@@ -433,7 +433,7 @@ fun DetailScreen(
                                             )
                                         } else android.widget.Toast.makeText(context, "Activity tidak tersedia", android.widget.Toast.LENGTH_SHORT).show()
                                     },
-                                    colors = ButtonDefaults.buttonColors(containerColor = GoldPrimary, contentColor = Color(0xFF030303)),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color(0xFF050505)),
                                     shape = RoundedCornerShape(50.dp)
                                 ) { Icon(Icons.Filled.PlayArrow, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(if (showDetailCountdown) "Menunggu $detailCountdown" else "Tonton Iklan 30s (+3)", fontSize = 12.sp) }
                             },
@@ -445,8 +445,8 @@ fun DetailScreen(
                                                 val ok = keysRepo.unlock(slug, detail?.judul ?: slug, detail?.cover ?: "")
                                                 if (ok) { isUnlocked = true; showLockDialog = false; android.widget.Toast.makeText(context, "Terbuka!", android.widget.Toast.LENGTH_SHORT).show() }
                                             }
-                                        }, shape = RoundedCornerShape(50.dp), border = androidx.compose.foundation.BorderStroke(1.dp, GoldPrimary)) {
-                                            Icon(Icons.Filled.VpnKey, null, Modifier.size(14.dp), tint = GoldPrimary); Spacer(Modifier.width(4.dp)); Text("Pakai 1 Kunci", color = GoldPrimary, fontSize = 11.sp)
+                                        }, shape = RoundedCornerShape(50.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Accent)) {
+                                            Icon(Icons.Filled.VpnKey, null, Modifier.size(14.dp), tint = Accent); Spacer(Modifier.width(4.dp)); Text("Pakai 1 Kunci", color = Accent, fontSize = 11.sp)
                                         }
                                     }
                                     TextButton(onClick = { showLockDialog = false }) { Text("Tutup", color = Color.White) }

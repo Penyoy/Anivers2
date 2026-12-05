@@ -17,6 +17,7 @@ class AnimeRepository(
     private val gson = Gson()
 
     suspend fun getBaruUpload(page: Int = 1): List<com.anivers.anime.data.model.Anime> = withContext(Dispatchers.IO) {
+        require(page in 1..1000) { "Halaman tidak valid" }
         try {
             api.getBaruUpload(page).map { Normalizer.normalizeAnime(it) }.filter { it.url.isNotEmpty() && it.url != "undefined" }
         } catch (e: Exception) {
@@ -59,9 +60,15 @@ class AnimeRepository(
         }
     }
 
+    // Client-side input hygiene only. The proxy enforces the same limits on the server.
+    private fun cleanInput(value: String, max: Int): String =
+        value.trim().replace(Regex("[\\u0000-\\u001F<>]"), "").take(max)
+
     suspend fun search(keyword: String): List<com.anivers.anime.data.model.Anime> = withContext(Dispatchers.IO) {
+        val q = cleanInput(keyword, 80)
+        require(q.length >= 2) { "Keyword minimal 2 karakter" }
         try {
-            val raw = api.search(keyword)
+            val raw = api.search(q)
             extractSearchAnimes(raw)
         } catch (e: Exception) {
             android.util.Log.e("ANIVERS_API", "search failed keyword=$keyword", e)
@@ -234,11 +241,13 @@ class AnimeRepository(
     }
 
     suspend fun getGenre(page: Int = 1, genreUrl: String): List<com.anivers.anime.data.model.Anime> = withContext(Dispatchers.IO) {
+        require(page in 1..1000) { "Halaman tidak valid" }
+        val genre = cleanInput(genreUrl, 120).ifEmpty { "action/" }
         try {
-            val raw = api.getGenre(page, genreUrl)
+            val raw = api.getGenre(page, genre)
             raw.map { Normalizer.normalizeAnime(it) }.filter { it.url.isNotEmpty() && it.url != "undefined" }
         } catch (e: Exception) {
-            android.util.Log.e("ANIVERS_API", "getGenre failed genre=$genreUrl page=$page", e)
+            android.util.Log.e("ANIVERS_API", "getGenre failed genre=$genre page=$page", e)
             throw e
         }
     }
@@ -258,8 +267,12 @@ class AnimeRepository(
     }
 
     suspend fun postComment(slug: String, message: String, user: String = "Anon"): Boolean = withContext(Dispatchers.IO) {
+        val cleanSlug = cleanInput(slug, 200)
+        val cleanMessage = cleanInput(message, 500)
+        val cleanUser = cleanInput(user, 50).ifBlank { "Anon" }
+        require(cleanSlug.isNotEmpty() && cleanMessage.isNotEmpty()) { "Komentar tidak valid" }
         try {
-            val body = mapOf("slug" to slug, "url" to slug, "message" to message, "comment" to message, "user" to user, "name" to user)
+            val body = mapOf("slug" to cleanSlug, "url" to cleanSlug, "message" to cleanMessage, "comment" to cleanMessage, "user" to cleanUser, "name" to cleanUser)
             val el = api.postComment(body)
             // anggap sukses jika tidak throw dan bukan error primitive
             if (el == null || el.isJsonNull) return@withContext false

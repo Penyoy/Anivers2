@@ -33,6 +33,10 @@ curl http://localhost:3000/health
 | `UPSTREAM_API_KEY` | `secret123` | dimasukkan sebagai `x-api-key` ke upstream, **jangan** commit |
 | `PORT` | `3000` | |
 | `PROXY_BASE_URL` | `https://api.example.com` | URL yang dipakai Android `BuildConfig.API_BASE` |
+| `ALLOWED_ORIGINS` | `https://your-web.example` | Daftar origin browser yang diizinkan CORS (pisahkan koma). Android native tidak mengirim Origin. |
+| `RATE_MAX` | `120` | Maks request/menit per IP untuk endpoint umum |
+| `SEARCH_MAX` | `30` | Maks request/menit per IP untuk `search.php` |
+| `TRUST_PROXY` | `0` | Set `1` **hanya** jika reverse proxy dipercaya menimpa `X-Forwarded-For` |
 
 ## Android integration
 
@@ -55,3 +59,7 @@ proxyUrl=https://api.example.com/api/v1.2.5
 
 * Jangan commit `.env`, `*.key`, `google-services.json` real.
 * `UPSTREAM_API_KEY` hanya di server env, tidak di `strings.xml`, `BuildConfig`, `AndroidManifest`.
+* Proxy membatasi path (allowlist), query/body schema, panjang input, ukuran body 64 KB, dan rate limit per IP. Host upstream **tidak** bisa dipilih client (SSRF dicegah karena base URL hanya dari env).
+* CORS hanya mereflect origin yang ada di `ALLOWED_ORIGINS`. CSP, `nosniff`, `X-Frame-Options`, dan `Referrer-Policy` ditambahkan ke semua response.
+* Rate limiter berupa memori per proses: untuk deployment multi-instance gunakan Redis / WAF. Lihat `SECURITY.md` di root repo.
+* Health endpoint tidak membocorkan URL upstream atau API key. Error ke client bersifat generik; detail hanya di log server.

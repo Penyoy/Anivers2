@@ -70,10 +70,10 @@ fun AppNavGraph(navController: NavHostController) {
         composable(Routes.HOME) {
             HomeScreen(
                 onNavigateSearch = { navController.navigate(Routes.SEARCH.replace("{q}", "")) },
-                onSearchQuery = { q -> navController.navigate(Routes.search(q)) },
                 onAnimeClick = { slug -> navController.navigate(Routes.detail(slug)) },
                 onMoreClick = { type -> navController.navigate(Routes.explore(type)) },
-                onGenreClick = { slug -> navController.navigate(Routes.genre(slug)) }
+                onGenreClick = { slug -> navController.navigate(Routes.genre(slug)) },
+                onProfileClick = { navController.navigate(Routes.PROFILE) }
             )
         }
         composable(

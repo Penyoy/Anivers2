@@ -2,23 +2,32 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Every rule is scoped to the authenticated owner. Client-side checks are
+    // convenience only - this file is the actual authorization boundary.
     function isOwner(userId) {
       return request.auth != null && request.auth.uid == userId;
     }
 
+    function isNonEmptyString(value, maxLen) {
+      return value is string && value.size() > 0 && value.size() <= maxLen;
+    }
+
     function isValidBookmark() {
       return request.resource.data.keys().hasAll(['animeId', 'title'])
-        && request.resource.data.animeId is string && request.resource.data.animeId.size() > 0 && request.resource.data.animeId.size() < 300
-        && request.resource.data.title is string && request.resource.data.title.size() > 0
+        && isNonEmptyString(request.resource.data.animeId, 300)
+        && isNonEmptyString(request.resource.data.title, 300)
+        && (!('url' in request.resource.data) || isNonEmptyString(request.resource.data.url, 500))
         && (!('poster' in request.resource.data) || request.resource.data.poster is string)
+        && (!('cover' in request.resource.data) || request.resource.data.cover is string)
+        && (!('judul' in request.resource.data) || request.resource.data.judul is string)
         && (!('status' in request.resource.data) || request.resource.data.status is string)
         && (!('type' in request.resource.data) || request.resource.data.type is string);
     }
 
     function isValidHistory() {
       return request.resource.data.keys().hasAll(['animeId', 'episodeId'])
-        && request.resource.data.animeId is string && request.resource.data.animeId.size() > 0
-        && request.resource.data.episodeId is string && request.resource.data.episodeId.size() > 0
+        && isNonEmptyString(request.resource.data.animeId, 300)
+        && isNonEmptyString(request.resource.data.episodeId, 300)
         && (!('position' in request.resource.data) || request.resource.data.position is number)
         && (!('duration' in request.resource.data) || request.resource.data.duration is number)
         && (!('completed' in request.resource.data) || request.resource.data.completed is bool);
@@ -26,52 +35,80 @@ service cloud.firestore {
 
     function isValidProgress() {
       return request.resource.data.keys().hasAll(['animeId', 'episodeId'])
-        && request.resource.data.animeId is string && request.resource.data.animeId.size() > 0
-        && request.resource.data.episodeId is string && request.resource.data.episodeId.size() > 0
+        && isNonEmptyString(request.resource.data.animeId, 300)
+        && isNonEmptyString(request.resource.data.episodeId, 300)
         && (!('position' in request.resource.data) || request.resource.data.position is number)
         && (!('duration' in request.resource.data) || request.resource.data.duration is number)
+        && (!('progress' in request.resource.data) || request.resource.data.progress is number)
         && (!('completed' in request.resource.data) || request.resource.data.completed is bool);
     }
 
-    // User profile doc
+    function isValidKeys() {
+      return request.resource.data.keys().hasOnly(['count', 'updatedAt'])
+        && request.resource.data.count is int
+        && request.resource.data.count >= 0
+        && request.resource.data.count <= 6;
+    }
+
+    function isValidUnlock() {
+      return request.resource.data.keys().hasAll(['slug'])
+        && isNonEmptyString(request.resource.data.slug, 300)
+        && (!('source' in request.resource.data) || request.resource.data.source in ['ad', 'key', 'premium'])
+        && (!('judul' in request.resource.data) || request.resource.data.judul is string)
+        && (!('cover' in request.resource.data) || request.resource.data.cover is string);
+    }
+
+    function isValidProfile() {
+      return request.resource.data.keys().hasOnly([
+        'uid', 'email', 'displayName', 'photoUrl', 'createdAt', 'lastLoginAt',
+        'premiumUntil', 'premiumPlan', 'premiumUpdatedAt'
+      ])
+        && (!('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid)
+        && (!('email' in request.resource.data) || request.resource.data.email is string)
+        && (!('displayName' in request.resource.data) || request.resource.data.displayName is string)
+        && (!('photoUrl' in request.resource.data) || request.resource.data.photoUrl is string)
+        && (!('premiumUntil' in request.resource.data) || request.resource.data.premiumUntil is number)
+        && (!('premiumPlan' in request.resource.data) || request.resource.data.premiumPlan is string);
+    }
+
     match /users/{userId} {
-      allow read, create, update, delete: if isOwner(userId);
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isValidProfile();
+      allow delete: if isOwner(userId);
+
+      match /bookmarks/{animeId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidBookmark();
+      }
+
+      match /history/{historyId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidHistory();
+      }
+
+      match /watchProgress/{episodeId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidProgress();
+      }
+
+      match /keys/{docId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidKeys();
+      }
+
+      match /unlockedAnime/{slug} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidUnlock();
+      }
+
+      match /premium/{docId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && (!('premiumUntil' in request.resource.data) || request.resource.data.premiumUntil is number);
+      }
     }
 
-    // Bookmarks subcollection
-    match /users/{userId}/bookmarks/{animeId} {
-      allow read, create, update, delete: if isOwner(userId);
-      // optional tighter validation on create
-      // allow create: if isOwner(userId) && isValidBookmark();
-    }
-
-    // History subcollection
-    match /users/{userId}/history/{historyId} {
-      allow read, create, update, delete: if isOwner(userId);
-    }
-
-    // Watch progress subcollection
-    match /users/{userId}/watchProgress/{episodeId} {
-      allow read, create, update, delete: if isOwner(userId);
-    }
-
-    // Unlocked anime (1 kunci = 1 anime permanen, max 6, premium bypass)
-    match /users/{userId}/unlockedAnime/{slug} {
-      allow read, create, update, delete: if isOwner(userId);
-    }
-
-    // Premium status (via API gateway) - simpan di users/{uid} premiumUntil/premiumPlan, atau subcollection premium
-    match /users/{userId}/premium/{docId} {
-      allow read, create, update, delete: if isOwner(userId);
-    }
-
-    // Keys counter (jika simpan di Firestore juga)
-    match /users/{userId}/keys/{docId} {
-      allow read, create, update, delete: if isOwner(userId);
-    }
-
-    // Legacy fallback for old single-doc array model (optional deny)
-    // deny everything else
+    // Deny by default: no public collections, no cross-user reads.
     match /{document=**} {
       allow read, write: if false;
     }

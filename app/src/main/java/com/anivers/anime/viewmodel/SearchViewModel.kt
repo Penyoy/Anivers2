@@ -19,33 +19,60 @@ class SearchViewModel(private val repo: AnimeRepository = AnimeRepository()) : V
     val loading: StateFlow<Boolean> = _loading
     private val _preview = MutableStateFlow<List<Anime>>(emptyList())
     val preview: StateFlow<List<Anime>> = _preview
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error
     private var debounce: Job? = null
+    private var lastPreview: String = ""
 
-    fun setQuery(q: String) { _query.value = q }
+    // Client validation is UX only - the proxy repeats these limits server-side.
+    private fun normalize(input: String): String =
+        input.trim().replace(Regex("[\\u0000-\\u001F<>]"), "").take(80)
 
-    fun search(q: String) {
-        if (q.isBlank()) return
+    fun setQuery(q: String) { _query.value = normalize(q) }
+
+    fun search(raw: String) {
+        val q = normalize(raw)
+        if (q.length < 2) return
+        _query.value = q
+        debounce?.cancel()
         viewModelScope.launch {
             _loading.value = true
+            _error.value = null
             try {
                 val list = repo.search(q)
                 _results.value = list.filter { it.url.isNotEmpty() && it.url != "undefined" }
-            } catch (e: Exception) { _results.value = emptyList() }
-            _loading.value = false
+            } catch (e: Exception) {
+                _results.value = emptyList()
+                _error.value = e.message?.take(120) ?: "Gagal mencari anime"
+            } finally {
+                _loading.value = false
+            }
         }
     }
 
-    fun preview(q: String) {
+    fun preview(raw: String) {
         debounce?.cancel()
-        if (q.trim().length < 2) { _preview.value = emptyList(); return }
+        val q = normalize(raw)
+        if (q.length < 2) { _preview.value = emptyList(); return }
+        if (q == lastPreview && _preview.value.isNotEmpty()) return
         debounce = viewModelScope.launch {
             delay(320)
             try {
-                val list = repo.search(q.trim())
+                val list = repo.search(q)
+                lastPreview = q
                 _preview.value = list.take(6)
-            } catch (_: Exception) { _preview.value = emptyList() }
+            } catch (_: Exception) {
+                _preview.value = emptyList()
+            }
         }
     }
 
-    fun clear() { _query.value = ""; _results.value = emptyList(); _preview.value = emptyList() }
+    fun clear() {
+        debounce?.cancel()
+        _query.value = ""
+        _results.value = emptyList()
+        _preview.value = emptyList()
+        _error.value = null
+        lastPreview = ""
+    }
 }

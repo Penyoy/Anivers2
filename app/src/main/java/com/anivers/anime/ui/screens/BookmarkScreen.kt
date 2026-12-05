@@ -121,7 +121,7 @@ fun BookmarkScreen(onAnimeClick: (String) -> Unit) {
                             DropdownMenuItem(text = { Text("A-Z", color = Color.White) }, onClick = { sort = "az"; expanded = false })
                         }
                     }
-                    IconButton(onClick = { scope.launch { fsRepo.clearAllBookmarks() } }, modifier = Modifier.size(36.dp).clip(CircleShape).background(Color(0x1AFF5F5F))) {
+                    IconButton(onClick = { scope.launch { try { fsRepo.clearAllBookmarks() } catch (_: Exception) {} } }, modifier = Modifier.size(36.dp).clip(CircleShape).background(Color(0x1AFF5F5F))) {
                         Icon(Icons.Filled.Delete, contentDescription = "clear", tint = Color(0xFFFCA5A5), modifier = Modifier.size(16.dp))
                     }
                 }

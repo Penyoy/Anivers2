@@ -100,7 +100,12 @@ fun DetailScreen(
     LaunchedEffect(detail) {
         detail?.let {
             val id = it.id?.toString() ?: slug
-            isBookmarked = fsRepo.isBookmarked(id, slug)
+            try {
+                isBookmarked = fsRepo.isBookmarked(id, slug)
+                fsRepo.logActivity("detail_open", id, it.judul ?: slug, slug)
+            } catch (_: Exception) {
+                isBookmarked = false
+            }
         }
     }
 
@@ -143,7 +148,7 @@ fun DetailScreen(
                         )
                         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x33000000), Color(0xFF050505)))))
                         // extra radial glow
-                        Box(Modifier.fillMaxWidth().height(200.dp).align(Alignment.TopCenter).background(Brush.radialGradient(listOf(Color(0x22FFDB89), Color.Transparent), radius = 600f)))
+                        Box(Modifier.fillMaxWidth().height(200.dp).align(Alignment.TopCenter).background(Brush.radialGradient(listOf(Color(0x14FFFFFF), Color.Transparent), radius = 600f)))
 
                         // Back + actions top bar glass
                         Row(
@@ -159,10 +164,14 @@ fun DetailScreen(
                                 Box(
                                     modifier = Modifier.size(42.dp).clip(CircleShape).background(if (isBookmarked) Accent else Color(0x66000000)).border(1.dp, Color(0x1AFFFFFF), CircleShape).clickable {
                                         scope.launch {
-                                            val id = d.id?.toString() ?: slug
-                                            val url = d.seriesId ?: slug
-                                            val added = repo.toggleBookmark(id, url, d.judul ?: slug, d.cover ?: "", d.status ?: "", d.type ?: "")
-                                            isBookmarked = added
+                                            try {
+                                                val id = d.id?.toString() ?: slug
+                                                val url = d.seriesId ?: slug
+                                                val added = repo.toggleBookmark(id, url, d.judul ?: slug, d.cover ?: "", d.status ?: "", d.type ?: "")
+                                                isBookmarked = added
+                                            } catch (_: Exception) {
+                                                android.widget.Toast.makeText(context, "Gagal menyimpan bookmark", android.widget.Toast.LENGTH_SHORT).show()
+                                            }
                                         }
                                     },
                                     contentAlignment = Alignment.Center
@@ -263,17 +272,23 @@ fun DetailScreen(
                             Button(
                                 onClick = {
                                     scope.launch {
-                                        if (isUnlocked || settings.isPremium) {
-                                            val first = d.chapter?.sortedWith(compareBy { if (it.ch == "Movie") -1 else it.ch?.toIntOrNull() ?: 9999 })?.firstOrNull()
-                                            if (first != null) onEpisodeClick(d.seriesId ?: slug, first.url ?: "")
-                                        } else if (keysCount > 0) {
-                                            val ok = keysRepo.unlock(slug, d.judul ?: slug, d.cover ?: "")
-                                            if (ok) { isUnlocked = true; android.widget.Toast.makeText(context, "Terbuka! 1 kunci terpakai", android.widget.Toast.LENGTH_SHORT).show()
+                                        try {
+                                            if (isUnlocked || settings.isPremium) {
                                                 val first = d.chapter?.sortedWith(compareBy { if (it.ch == "Movie") -1 else it.ch?.toIntOrNull() ?: 9999 })?.firstOrNull()
                                                 if (first != null) onEpisodeClick(d.seriesId ?: slug, first.url ?: "")
+                                            } else if (keysCount > 0) {
+                                                val ok = keysRepo.unlock(slug, d.judul ?: slug, d.cover ?: "")
+                                                if (ok) {
+                                                    isUnlocked = true
+                                                    android.widget.Toast.makeText(context, "Terbuka! 1 kunci terpakai", android.widget.Toast.LENGTH_SHORT).show()
+                                                    val first = d.chapter?.sortedWith(compareBy { if (it.ch == "Movie") -1 else it.ch?.toIntOrNull() ?: 9999 })?.firstOrNull()
+                                                    if (first != null) onEpisodeClick(d.seriesId ?: slug, first.url ?: "")
+                                                } else android.widget.Toast.makeText(context, "Gagal membuka anime", android.widget.Toast.LENGTH_SHORT).show()
+                                            } else {
+                                                showLockDialog = true
                                             }
-                                        } else {
-                                            showLockDialog = true
+                                        } catch (_: Exception) {
+                                            android.widget.Toast.makeText(context, "Terjadi kesalahan, coba lagi", android.widget.Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 },

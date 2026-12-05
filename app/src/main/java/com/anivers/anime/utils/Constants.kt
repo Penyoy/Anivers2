@@ -1,6 +1,10 @@
 package com.anivers.anime.utils
 
 object Constants {
+    // Owner account: recognised as admin in Firestore rules (via ID-token email)
+    // and in the UI. Everyone else is a regular user.
+    const val ADMIN_EMAIL = "penyoy11@gmail.com"
+
     const val BASE_URL = "https://apps.animekita.org/"
     const val API_PREFIX = "api/v1.2.5/"
     // token hanya untuk episode/data.php, jangan untuk series.php

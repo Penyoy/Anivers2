@@ -8,6 +8,15 @@ is never presented as a security boundary.
 
 ### Authorization & data access (Firestore)
 - `firestore.rules` scopes every collection to `request.auth.uid == userId`.
+- Admin role is derived from the **signed ID-token email** (`penyoy11@gmail.com`),
+  not from a client-writable flag. Only an admin may write `role: 'admin'`;
+  the UI treats that account as premium, while other users are regular users.
+- All anime activity (detail open, bookmark add/remove, search, genre open,
+  episode start, unlock, keys earned, premium purchase) is written to
+  `users/{uid}/activities`; watch events also go to `history` and
+  `watchProgress`. Every write is validated by the rules and wrapped in
+  `try/catch` client-side so an offline device or denied rule cannot crash the
+  app while watching or bookmarking.
 - Bookmarks, history, watch progress, keys, unlocked anime and premium writes
   are validated (required keys, string/number/bool types, length limits,
   allowlisted key counters and unlock sources).

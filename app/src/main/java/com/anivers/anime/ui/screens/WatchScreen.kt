@@ -97,6 +97,7 @@ fun WatchScreen(
     var seekPos by remember { mutableFloatStateOf(0f) }
     var sinopsisExpanded by remember { mutableStateOf(false) }
     var showQualitySheet by remember { mutableStateOf(false) }
+    var historyLogged by remember { mutableStateOf(false) }
     var resizeMode by remember { mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT) }
     val resizeLabel = when (resizeMode) {
         AspectRatioFrameLayout.RESIZE_MODE_FIT -> "Original"
@@ -105,7 +106,14 @@ fun WatchScreen(
         else -> "Original"
     }
 
-    LaunchedEffect(seriesUrl, episode) { vm.load(seriesUrl, episode) }
+    LaunchedEffect(seriesUrl, episode) {
+        historyLogged = false
+        vm.load(seriesUrl, episode)
+        try {
+            fsRepo.recordHistory(seriesUrl, episode, "", "", 0L, 0L, false)
+            fsRepo.logActivity("episode_start", seriesUrl, series?.judul ?: "", episode)
+        } catch (_: Exception) {}
+    }
 
     LaunchedEffect(showControls, isPlaying) {
         if (showControls && isPlaying) {
@@ -119,28 +127,35 @@ fun WatchScreen(
         val links = data?.streams?.get(quality) ?: data?.streams?.values?.firstOrNull() ?: emptyList()
         val link = links.getOrNull(currentServer)?.link
         if (link != null && link != currentLink) {
-            currentLink = link
-            val p = ExoPlayer.Builder(context).build().apply {
-                val item = MediaItem.fromUri(link)
-                setMediaItem(item)
-                prepare()
-                playWhenReady = true
-                addListener(object : Player.Listener {
-                    override fun onIsPlayingChanged(isPlay: Boolean) { isPlaying = isPlay; if (isPlay) showControls = false else showControls = true }
-                    override fun onPlaybackStateChanged(state: Int) {
-                        if (state == Player.STATE_READY) duration = this@apply.duration.coerceAtLeast(0L)
-                    }
-                })
+            val p = try {
+                ExoPlayer.Builder(context).build().apply {
+                    val item = MediaItem.fromUri(link)
+                    setMediaItem(item)
+                    prepare()
+                    playWhenReady = true
+                    addListener(object : Player.Listener {
+                        override fun onIsPlayingChanged(isPlay: Boolean) { isPlaying = isPlay; if (isPlay) showControls = false else showControls = true }
+                        override fun onPlaybackStateChanged(state: Int) {
+                            if (state == Player.STATE_READY) duration = this@apply.duration.coerceAtLeast(0L)
+                        }
+                    })
+                }
+            } catch (_: Exception) {
+                null
             }
+            if (p == null) return@DisposableEffect onDispose { }
+            currentLink = link
             exoPlayer?.release()
             exoPlayer = p
             scope.launch {
-                val prog = fsRepo.getProgress(seriesUrl, episode)
-                if (prog != null && prog.currentTime > 5 && prog.progress in 4..94) {
-                    savedTime = prog.currentTime
-                    showResume = true
-                    showControls = true
-                }
+                try {
+                    val prog = fsRepo.getProgress(seriesUrl, episode)
+                    if (prog != null && prog.currentTime > 5 && prog.progress in 4..94) {
+                        savedTime = prog.currentTime
+                        showResume = true
+                        showControls = true
+                    }
+                } catch (_: Exception) {}
             }
         }
         onDispose { }
@@ -166,11 +181,14 @@ fun WatchScreen(
             val pos = p.currentPosition / 1000
             val dur = p.duration / 1000
             if (dur > 5 && pos > 3) {
-                fsRepo.upsertProgress(seriesUrl, episode, pos, dur, series?.judul ?: seriesUrl, series?.cover ?: "")
-                // addHistory hanya saat pause/complete, tidak tiap 8s biar tidak 50 duplikat
-                if (!p.isPlaying && pos >= dur - 2) {
+                try {
                     fsRepo.upsertProgress(seriesUrl, episode, pos, dur, series?.judul ?: seriesUrl, series?.cover ?: "")
-                }
+                    // history ditulis sekali saat episode selesai, bukan tiap 8 detik
+                    if (!historyLogged && (!p.isPlaying && pos >= dur - 2)) {
+                        fsRepo.recordHistory(seriesUrl, episode, series?.judul ?: seriesUrl, series?.cover ?: "", pos, dur, true)
+                        historyLogged = true
+                    }
+                } catch (_: Exception) {}
             }
         }
     }

@@ -20,10 +20,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.anivers.anime.data.repository.FirestoreRepository
 import com.anivers.anime.ui.components.AnimeCard
 import com.anivers.anime.ui.components.EmptyState
 import com.anivers.anime.ui.components.GlassBackground
@@ -31,6 +33,7 @@ import com.anivers.anime.ui.theme.GlassBg
 import com.anivers.anime.ui.theme.GlassBorder
 import com.anivers.anime.ui.theme.Accent
 import com.anivers.anime.viewmodel.SearchViewModel
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,6 +51,15 @@ fun SearchScreen(
     var hasSearched by remember { mutableStateOf(initialQuery.isNotEmpty()) }
     var sort by remember { mutableStateOf("Terbaru") }
     var statusFilter by remember { mutableStateOf("Semua") }
+    val context = LocalContext.current
+    val fsRepo = remember { FirestoreRepository(context) }
+    val scope = rememberCoroutineScope()
+
+    fun logSearch(q: String) {
+        scope.launch {
+            try { fsRepo.logActivity("search", extra = q) } catch (_: Exception) {}
+        }
+    }
 
     LaunchedEffect(initialQuery) {
         if (initialQuery.isNotEmpty()) {
@@ -84,7 +96,7 @@ fun SearchScreen(
                             }
                             Box(modifier = Modifier.size(36.dp).clip(CircleShape).background(Accent).clickable {
                                 val q = input.trim()
-                                if (q.length >= 2) { vm.setQuery(q); vm.search(q); hasSearched = true }
+                                if (q.length >= 2) { vm.setQuery(q); vm.search(q); hasSearched = true; logSearch(q) }
                             }, contentAlignment = Alignment.Center) {
                                 Icon(Icons.Filled.Search, contentDescription = null, tint = Color(0xFF050505), modifier = Modifier.size(18.dp))
                             }
@@ -136,7 +148,7 @@ fun SearchScreen(
                                 }
                             }
                         }
-                        Button(onClick = { val q = input.trim(); vm.setQuery(q); vm.search(q); hasSearched = true }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Accent), shape = RoundedCornerShape(12.dp)) {
+                        Button(onClick = { val q = input.trim(); vm.setQuery(q); vm.search(q); hasSearched = true; logSearch(q) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Accent), shape = RoundedCornerShape(12.dp)) {
                             Text("Lihat semua hasil", fontSize = 13.sp, color = Color(0xFF050505), fontWeight = FontWeight.Bold)
                         }
                     }
@@ -155,7 +167,7 @@ fun SearchScreen(
                         Text("Ketik minimal 2 huruf, preview akan muncul otomatis.", color = Color(0xFF8A8FA3), fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            for (kw in listOf("naruto", "one piece", "isekai", "movie")) Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x1AFFFFFF)).border(1.dp, GlassBorder, RoundedCornerShape(50)).clickable { input = kw; vm.setQuery(kw); vm.search(kw); hasSearched = true }.padding(horizontal = 12.dp, vertical = 7.dp)) {
+                            for (kw in listOf("naruto", "one piece", "isekai", "movie")) Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x1AFFFFFF)).border(1.dp, GlassBorder, RoundedCornerShape(50)).clickable { input = kw; vm.setQuery(kw); vm.search(kw); hasSearched = true; logSearch(kw) }.padding(horizontal = 12.dp, vertical = 7.dp)) {
                                 Text("#$kw", color = Color(0xFFAEB2C7), fontSize = 11.sp)
                             }
                         }

@@ -18,10 +18,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.anivers.anime.data.model.Anime
 import com.anivers.anime.data.repository.AnimeRepository
+import com.anivers.anime.data.repository.FirestoreRepository
 import com.anivers.anime.ui.components.AnimeCard
 import com.anivers.anime.ui.components.ErrorState
 import com.anivers.anime.ui.components.GlassBackground
@@ -38,6 +40,8 @@ fun GenreScreen(slug: String, onAnimeClick: (String) -> Unit, onBack: () -> Unit
     var hasMore by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val repo = remember { AnimeRepository() }
+    val context = LocalContext.current
+    val fsRepo = remember { FirestoreRepository(context) }
     val scope = rememberCoroutineScope()
 
     fun load(reset: Boolean = false) {
@@ -54,7 +58,12 @@ fun GenreScreen(slug: String, onAnimeClick: (String) -> Unit, onBack: () -> Unit
             loading = false
         }
     }
-    LaunchedEffect(slug) { load(true) }
+    LaunchedEffect(slug) {
+        load(true)
+        scope.launch {
+            try { fsRepo.logActivity("genre_open", slug, slug) } catch (_: Exception) {}
+        }
+    }
 
     GlassBackground {
         Column(modifier = Modifier.fillMaxSize().statusBarsPadding().padding(bottom = 96.dp)) {

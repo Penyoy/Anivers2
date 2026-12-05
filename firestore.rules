@@ -2,14 +2,41 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Every rule is scoped to the authenticated owner. Client-side checks are
-    // convenience only - this file is the actual authorization boundary.
+    // Client checks are UX only. These rules are the real authorization layer.
     function isOwner(userId) {
       return request.auth != null && request.auth.uid == userId;
     }
 
+    // The admin email comes from the signed Firebase ID token, so a client
+    // cannot claim it by editing Firestore data.
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'penyoy11@gmail.com';
+    }
+
     function isNonEmptyString(value, maxLen) {
       return value is string && value.size() > 0 && value.size() <= maxLen;
+    }
+
+    function isValidProfile() {
+      return request.resource.data.keys().hasOnly([
+        'uid', 'email', 'displayName', 'photoUrl', 'createdAt', 'lastLoginAt',
+        'role', 'premiumUntil', 'premiumPlan', 'premiumUpdatedAt'
+      ])
+        && (!('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid)
+        && (!('email' in request.resource.data) || request.resource.data.email is string)
+        && (!('displayName' in request.resource.data) || request.resource.data.displayName is string)
+        && (!('photoUrl' in request.resource.data) || request.resource.data.photoUrl is string)
+        && (!('role' in request.resource.data) || request.resource.data.role in ['user', 'admin'])
+        && (!('premiumUntil' in request.resource.data) ||
+            (request.resource.data.premiumUntil is number &&
+             request.resource.data.premiumUntil <= request.time.toMillis() + 200 * 24 * 60 * 60 * 1000))
+        && (!('premiumPlan' in request.resource.data) || request.resource.data.premiumPlan is string);
+    }
+
+    function canWriteProfile(userId) {
+      return isOwner(userId)
+        && isValidProfile()
+        && (!('role' in request.resource.data) || request.resource.data.role == 'user' || isAdmin());
     }
 
     function isValidBookmark() {
@@ -58,22 +85,17 @@ service cloud.firestore {
         && (!('cover' in request.resource.data) || request.resource.data.cover is string);
     }
 
-    function isValidProfile() {
-      return request.resource.data.keys().hasOnly([
-        'uid', 'email', 'displayName', 'photoUrl', 'createdAt', 'lastLoginAt',
-        'premiumUntil', 'premiumPlan', 'premiumUpdatedAt'
-      ])
-        && (!('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid)
-        && (!('email' in request.resource.data) || request.resource.data.email is string)
-        && (!('displayName' in request.resource.data) || request.resource.data.displayName is string)
-        && (!('photoUrl' in request.resource.data) || request.resource.data.photoUrl is string)
-        && (!('premiumUntil' in request.resource.data) || request.resource.data.premiumUntil is number)
-        && (!('premiumPlan' in request.resource.data) || request.resource.data.premiumPlan is string);
+    function isValidActivity() {
+      return request.resource.data.keys().hasAll(['type', 'createdAt'])
+        && isNonEmptyString(request.resource.data.type, 40)
+        && (!('animeId' in request.resource.data) || request.resource.data.animeId is string)
+        && (!('title' in request.resource.data) || request.resource.data.title is string)
+        && (!('extra' in request.resource.data) || request.resource.data.extra is string);
     }
 
     match /users/{userId} {
       allow read: if isOwner(userId);
-      allow create, update: if isOwner(userId) && isValidProfile();
+      allow create, update: if canWriteProfile(userId);
       allow delete: if isOwner(userId);
 
       match /bookmarks/{animeId} {
@@ -84,6 +106,12 @@ service cloud.firestore {
       match /history/{historyId} {
         allow read, delete: if isOwner(userId);
         allow create, update: if isOwner(userId) && isValidHistory();
+      }
+
+      match /activities/{activityId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidActivity();
+        allow update, delete: if false;
       }
 
       match /watchProgress/{episodeId} {
@@ -108,7 +136,6 @@ service cloud.firestore {
       }
     }
 
-    // Deny by default: no public collections, no cross-user reads.
     match /{document=**} {
       allow read, write: if false;
     }

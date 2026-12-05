@@ -13,8 +13,12 @@ class PremiumRepository(private val context: Context) {
     private val store = SettingsStore(context)
     private val gateway = RetrofitClientGateway.gateway
 
+    fun isAdmin(): Boolean =
+        FirebaseAuth.getInstance().currentUser?.email?.equals(Constants.ADMIN_EMAIL, ignoreCase = true) == true
+
     // Akun-based: premiumUntil disimpan di Firestore users/{uid} + cache lokal
     suspend fun isPremium(): Boolean {
+        if (isAdmin()) return true
         val uid = FirebaseAuth.getInstance().currentUser?.uid
         if (uid != null) {
             try {
@@ -31,6 +35,7 @@ class PremiumRepository(private val context: Context) {
     }
 
     suspend fun getPremiumUntil(): Long {
+        if (isAdmin()) return Long.MAX_VALUE
         val uid = FirebaseAuth.getInstance().currentUser?.uid
         if (uid != null) {
             try {
@@ -44,6 +49,7 @@ class PremiumRepository(private val context: Context) {
 
     // Placeholder purchase: coba gateway, fallback mock + tulis ke Firestore akun (bukan aplikasi)
     suspend fun purchase(plan: String): Result<Long> {
+        if (isAdmin()) return Result.success(Long.MAX_VALUE)
         val uid = FirebaseAuth.getInstance().currentUser?.uid
         if (uid == null) return Result.failure(Exception("Harus login dulu untuk premium akun"))
         val amount = when (plan) {
@@ -76,6 +82,7 @@ class PremiumRepository(private val context: Context) {
     }
 
     suspend fun refreshStatus(): Boolean {
+        if (isAdmin()) return true
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return false
         return try {
             // Cek gateway dulu, fallback Firestore

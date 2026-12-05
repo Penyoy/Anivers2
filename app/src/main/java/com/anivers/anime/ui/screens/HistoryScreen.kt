@@ -73,7 +73,7 @@ fun HistoryScreen(onWatchClick: (String, String) -> Unit) {
                     }
                     TextButton(onClick = {
                         scope.launch {
-                            fsRepo.clearAllProgress()
+                            try { fsRepo.clearAllProgress() } catch (_: Exception) {}
                         }
                     }) {
                         Icon(Icons.Filled.Delete, contentDescription = null, tint = Color(0xFFFCA5A5), modifier = Modifier.size(16.dp))

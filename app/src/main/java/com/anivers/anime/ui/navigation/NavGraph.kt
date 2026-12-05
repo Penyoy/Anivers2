@@ -21,14 +21,20 @@ object Routes {
     const val RECENT = "history" // alias
     const val BOOKMARK = "bookmark"
     const val PROFILE = "profile"
+    const val PREMIUM = "premium"
     const val JADWAL = "jadwal"
     const val AUTH = "auth"
 
+    // Slugs may contain '/', which breaks path navigation and causes a crash.
+    // Strip path separators before building any route.
+    private fun pathArg(value: String): String =
+        value.trim().replace('/', '_').replace('\\', '_').take(200).ifEmpty { "unknown" }
+
     fun explore(type: String? = null) = if (type != null) "explore?type=$type" else "explore"
     fun search(q: String) = "search?q=${java.net.URLEncoder.encode(q, "UTF-8")}"
-    fun genre(slug: String) = "genre/$slug"
-    fun detail(slug: String) = "anime/$slug"
-    fun watch(seriesUrl: String, episode: String) = "watch/$seriesUrl/$episode"
+    fun genre(slug: String) = "genre/${pathArg(slug)}"
+    fun detail(slug: String) = "anime/${pathArg(slug)}"
+    fun watch(seriesUrl: String, episode: String) = "watch/${pathArg(seriesUrl)}/${pathArg(episode)}"
 }
 
 @Composable
@@ -136,6 +142,7 @@ fun AppNavGraph(navController: NavHostController) {
         composable(Routes.HISTORY) { HistoryScreen(onWatchClick = { s, e -> navController.navigate(Routes.watch(s, e)) }) }
         composable(Routes.BOOKMARK) { BookmarkScreen(onAnimeClick = { slug -> navController.navigate(Routes.detail(slug)) }) }
         composable(Routes.PROFILE) { ProfileScreen(onNavigate = { route -> navController.navigate(route) }) }
+        composable(Routes.PREMIUM) { PremiumScreen(onBack = { navController.popBackStack() }) }
         composable(Routes.JADWAL) { JadwalScreen(onAnimeClick = { slug -> navController.navigate(Routes.detail(slug)) }) }
     }
 }

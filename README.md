@@ -43,7 +43,9 @@ Antarmuka dirombak menjadi sistem visual monokrom yang artwork-driven:
 * **Kartu & nav:** poster memakai warna alami artwork, border netral tipis, shadow lembut; badge minimal. Bottom bar memakai edge illuminate netral + satu titik hijau untuk tab aktif.
 * **Responsif:** ukuran kartu & hero menyesuaikan lebar layar (`LocalConfiguration`), dari 320 dp hingga tablet/desktop.
 
-Semua integrasi API, Firebase Auth, Firestore, Ads/keys/premium dan Media3 tetap dipertahankan. Detail keamanan ada di `SECURITY.md`.
+Semua integrasi API, Firebase Auth, Firestore, Ads/keys/premium dan Media3 tetap dipertahankan.
+
+**Akun & aktivitas:** peran admin diberikan otomatis untuk `penyoy11@gmail.com` (diverifikasi dari email token Firebase, bukan flag dari client); akun lain adalah user biasa. Admin memiliki akses premium permanen. Pembayaran premium dipindahkan ke halaman **Premium** tersendiri (bukan di Profile). Seluruh aktivitas anime (detail, bookmark, pencarian, genre, episode, unlock, kunci) dicatat di `users/{uid}/activities`, sementara tontonan tersimpan di `history` dan `watchProgress`. Semua operasi Firestore dibungkus `try/catch` agar tidak force close saat offline/aturan ditolak. Detail keamanan ada di `SECURITY.md`.
 
 ---
 

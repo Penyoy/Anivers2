@@ -66,6 +66,13 @@ fun ProfileScreen(onAuthSuccess: (() -> Unit)? = null, onNavigate: ((String) -> 
     val historyCount = progressList.size
     val keysRepo = remember { KeysRepository(context) }
     val premiumRepo = remember { PremiumRepository(context) }
+    val isAdmin = remember { premiumRepo.isAdmin() }
+
+    LaunchedEffect(user?.uid) {
+        if (user != null) {
+            try { fsRepo.syncUserProfile() } catch (_: Exception) {}
+        }
+    }
 
     // Google Sign-In launcher - butuh SHA-1 terdaftar di Firebase (debug + release)
     val googleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -348,12 +355,17 @@ fun ProfileScreen(onAuthSuccess: (() -> Unit)? = null, onNavigate: ((String) -> 
                             AdsManager.show(activity,
                                 onRewarded = {
                                     scope.launch {
-                                        val ok = keysRepo.earnKeys(com.anivers.anime.utils.Constants.AD_REWARD_KEYS)
-                                        adLoading = false
-                                        if (ok) {
-                                            val after = minOf(6, keysCount + com.anivers.anime.utils.Constants.AD_REWARD_KEYS)
-                                            android.widget.Toast.makeText(context, "Dapat ${com.anivers.anime.utils.Constants.AD_REWARD_KEYS} kunci! Sekarang $after/6", android.widget.Toast.LENGTH_SHORT).show()
-                                        } else android.widget.Toast.makeText(context, "Gagal tambah kunci (maks 6)", android.widget.Toast.LENGTH_SHORT).show()
+                                        try {
+                                            val ok = keysRepo.earnKeys(com.anivers.anime.utils.Constants.AD_REWARD_KEYS)
+                                            if (ok) {
+                                                val after = minOf(6, keysCount + com.anivers.anime.utils.Constants.AD_REWARD_KEYS)
+                                                android.widget.Toast.makeText(context, "Dapat ${com.anivers.anime.utils.Constants.AD_REWARD_KEYS} kunci! Sekarang $after/6", android.widget.Toast.LENGTH_SHORT).show()
+                                            } else android.widget.Toast.makeText(context, "Gagal tambah kunci (maks 6)", android.widget.Toast.LENGTH_SHORT).show()
+                                        } catch (_: Exception) {
+                                            android.widget.Toast.makeText(context, "Gagal menyimpan kunci", android.widget.Toast.LENGTH_SHORT).show()
+                                        } finally {
+                                            adLoading = false
+                                        }
                                     }
                                 },
                                 onFailed = { _ ->
@@ -388,28 +400,29 @@ fun ProfileScreen(onAuthSuccess: (() -> Unit)? = null, onNavigate: ((String) -> 
                     }
                     Text("Jika ada iklan: tonton 30 detik = 3 kunci. Jika tidak ada iklan: countdown 40 detik = 3 kunci. Maks tumpuk 6.", color = Color(0xFF5A5A6A), fontSize = 10.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
                 }
-                // Premium packages placeholder gateway
-                Text("Premium — Buka Semua Tanpa Kunci", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for ((plan, price, label) in listOf(Triple("1m", "10rb", "1 Bulan"), Triple("3m", "25rb", "3 Bulan"), Triple("5m", "50rb", "5 Bulan"))) {
-                        val selected = settings.premiumPlan == plan && settings.isPremium
-                        Column(
-                            modifier = Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(if (selected) Color(0xFFF5F5F5) else GlassBg).border(1.dp, if (selected) Accent else GlassBorder, RoundedCornerShape(14.dp)).clickable {
-                                scope.launch {
-                                    val res = premiumRepo.purchase(plan)
-                                    if (res.isSuccess) android.widget.Toast.makeText(context, "Premium $label aktif!", android.widget.Toast.LENGTH_SHORT).show()
-                                    else android.widget.Toast.makeText(context, "Gagal premium: ${res.exceptionOrNull()?.message}", android.widget.Toast.LENGTH_SHORT).show()
-                                }
-                            }.padding(10.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(label, color = if (selected) Color(0xFF050505) else Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Text("Rp$price", color = if (selected) Color(0xFF050505) else Accent, fontSize = 11.sp)
-                            Text(if (plan=="1m") "30 hari" else if (plan=="3m") "90 hari" else "150 hari", color = if (selected) Color(0xFF050505).copy(0.7f) else Color(0xFF8A8FA3), fontSize = 10.sp)
-                        }
+                // Pembayaran dipindah ke halaman Premium tersendiri
+                Row(
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                        .background(GlassBg).border(1.dp, GlassBorder, RoundedCornerShape(16.dp))
+                        .clickable { onNavigate?.invoke("premium") }
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Box(modifier = Modifier.size(36.dp).clip(CircleShape).background(Color(0x0AFFFFFF)), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Filled.Star, contentDescription = null, tint = Accent, modifier = Modifier.size(18.dp))
                     }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Premium & Pembayaran", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(
+                            if (isAdmin) "Admin — akses premium permanen"
+                            else if (settings.isPremium) "Aktif s/d ${settings.premiumPlan}"
+                            else "Buka semua anime tanpa kunci",
+                            color = Color(0xFF8A8FA3), fontSize = 11.sp
+                        )
+                    }
+                    Icon(Icons.Filled.ArrowForward, contentDescription = null, tint = Accent, modifier = Modifier.size(18.dp))
                 }
-                Text("Premium one-time via API gateway placeholder (${com.anivers.anime.utils.Constants.GATEWAY_BASE}) — tap paket untuk tes mock aktif langsung", color = Color(0xFF5A5A6A), fontSize = 10.sp)
             }
 
             // Settings glass

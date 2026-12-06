@@ -45,6 +45,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -198,6 +199,28 @@ fun CornerGlints(
  * corner refraction. Reused by cards, chips and bars so the finish is
  * consistent across the app.
  */
+private fun Modifier.liquidCorners(
+    color: Color = Color(0x12FFFFFF),
+    radius: Float = 30f
+) = drawBehind {
+    for (point in listOf(
+        Offset(0f, 0f),
+        Offset(size.width, 0f),
+        Offset(0f, size.height),
+        Offset(size.width, size.height)
+    )) {
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(color, Color.Transparent),
+                center = point,
+                radius = radius
+            ),
+            center = point,
+            radius = radius
+        )
+    }
+}
+
 @Composable
 fun LiquidGlassSurface(
     modifier: Modifier = Modifier,
@@ -205,30 +228,30 @@ fun LiquidGlassSurface(
     content: @Composable BoxScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(corner)
+    // All visual layers are modifiers on the Box itself. Using overlay children
+    // with fillMaxSize() would expand a wrap-content panel to full height
+    // (which pushed the bottom bar to the top of the screen).
     Box(
         modifier
             .shadow(14.dp, shape, ambientColor = Color(0x0AFFFFFF), spotColor = Color(0x33000000))
             .clip(shape)
-    ) {
-        // gradient edge - brighter at top-left, dimmer at bottom-right
-        Box(
-            Modifier.fillMaxSize().background(
+            // gradient edge - brighter at top-left, dimmer at bottom-right
+            .background(
                 Brush.linearGradient(
                     listOf(Color(0x2EFFFFFF), Color(0x0AFFFFFF), Color(0x1F000000), Color(0x24FFFFFF))
                 )
             )
-        )
-        // inner body
-        Box(
-            Modifier.fillMaxSize().padding(1.dp).clip(shape).background(
+            .padding(1.dp)
+            .clip(shape)
+            // inner body
+            .background(
                 Brush.linearGradient(
                     listOf(Color(0x141414), Color(0x0B0B0B), Color(0x111111))
                 )
             )
-        )
-        CornerGlints(Modifier.fillMaxSize())
-        content()
-    }
+            .liquidCorners(),
+        content = content
+    )
 }
 
 @Composable

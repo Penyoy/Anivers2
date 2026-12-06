@@ -43,14 +43,16 @@ fun SearchScreen(
     onBack: () -> Unit,
     vm: SearchViewModel = viewModel()
 ) {
-    var input by remember { mutableStateOf(initialQuery) }
+    // All search state lives in the ViewModel so it survives navigating to a
+    // detail screen and back - the typed title and result cards stay visible.
+    val input by vm.input.collectAsState()
     val results by vm.results.collectAsState()
     val loading by vm.loading.collectAsState()
     val preview by vm.preview.collectAsState()
     val error by vm.error.collectAsState()
-    var hasSearched by remember { mutableStateOf(initialQuery.isNotEmpty()) }
-    var sort by remember { mutableStateOf("Terbaru") }
-    var statusFilter by remember { mutableStateOf("Semua") }
+    val hasSearched by vm.hasSearched.collectAsState()
+    val sort by vm.sort.collectAsState()
+    val statusFilter by vm.statusFilter.collectAsState()
     val context = LocalContext.current
     val fsRepo = remember { FirestoreRepository(context) }
     val scope = rememberCoroutineScope()
@@ -61,13 +63,7 @@ fun SearchScreen(
         }
     }
 
-    LaunchedEffect(initialQuery) {
-        if (initialQuery.isNotEmpty()) {
-            vm.setQuery(initialQuery)
-            vm.search(initialQuery)
-            hasSearched = true
-        }
-    }
+    LaunchedEffect(initialQuery) { vm.restore(initialQuery) }
 
     GlassBackground {
         Column(modifier = Modifier.fillMaxSize().statusBarsPadding().padding(bottom = 96.dp)) {
@@ -86,17 +82,17 @@ fun SearchScreen(
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 OutlinedTextField(
                     value = input,
-                    onValueChange = { input = it; vm.preview(it) },
+                    onValueChange = { vm.updateInput(it); vm.preview(it) },
                     placeholder = { Text("Cari judul anime...", color = Color(0xFF5C6076), fontSize = 14.sp) },
                     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = Color(0xFF5C6076)) },
                     trailingIcon = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (input.isNotEmpty()) {
-                                IconButton(onClick = { input = ""; vm.clear() }) { Icon(Icons.Filled.Clear, contentDescription = null, tint = Color(0xFF8A8FA3), modifier = Modifier.size(18.dp)) }
+                                IconButton(onClick = { vm.clear() }) { Icon(Icons.Filled.Clear, contentDescription = null, tint = Color(0xFF8A8FA3), modifier = Modifier.size(18.dp)) }
                             }
                             Box(modifier = Modifier.size(36.dp).clip(CircleShape).background(Accent).clickable {
                                 val q = input.trim()
-                                if (q.length >= 2) { vm.setQuery(q); vm.search(q); hasSearched = true; logSearch(q) }
+                                if (q.length >= 2) { vm.search(q); logSearch(q) }
                             }, contentAlignment = Alignment.Center) {
                                 Icon(Icons.Filled.Search, contentDescription = null, tint = Color(0xFF050505), modifier = Modifier.size(18.dp))
                             }
@@ -124,7 +120,7 @@ fun SearchScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text("Filter: \"${vm.query.collectAsState().value}\" • ${results.size} hasil", color = Color(0xFFAEB2C7), fontSize = 12.sp, modifier = Modifier.weight(1f))
-                        Text("Hapus", color = Color(0xFFFCA5A5), fontSize = 12.sp, modifier = Modifier.clip(RoundedCornerShape(50)).clickable { input = ""; vm.clear(); hasSearched = false }.padding(horizontal = 8.dp, vertical = 2.dp))
+                        Text("Hapus", color = Color(0xFFFCA5A5), fontSize = 12.sp, modifier = Modifier.clip(RoundedCornerShape(50)).clickable { vm.clear() }.padding(horizontal = 8.dp, vertical = 2.dp))
                     }
                 }
 
@@ -148,7 +144,7 @@ fun SearchScreen(
                                 }
                             }
                         }
-                        Button(onClick = { val q = input.trim(); vm.setQuery(q); vm.search(q); hasSearched = true; logSearch(q) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Accent), shape = RoundedCornerShape(12.dp)) {
+                        Button(onClick = { val q = input.trim(); vm.search(q); logSearch(q) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Accent), shape = RoundedCornerShape(12.dp)) {
                             Text("Lihat semua hasil", fontSize = 13.sp, color = Color(0xFF050505), fontWeight = FontWeight.Bold)
                         }
                     }
@@ -167,7 +163,7 @@ fun SearchScreen(
                         Text("Ketik minimal 2 huruf, preview akan muncul otomatis.", color = Color(0xFF8A8FA3), fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            for (kw in listOf("naruto", "one piece", "isekai", "movie")) Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x1AFFFFFF)).border(1.dp, GlassBorder, RoundedCornerShape(50)).clickable { input = kw; vm.setQuery(kw); vm.search(kw); hasSearched = true; logSearch(kw) }.padding(horizontal = 12.dp, vertical = 7.dp)) {
+                            for (kw in listOf("naruto", "one piece", "isekai", "movie")) Box(modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x1AFFFFFF)).border(1.dp, GlassBorder, RoundedCornerShape(50)).clickable { vm.updateInput(kw); vm.search(kw); logSearch(kw) }.padding(horizontal = 12.dp, vertical = 7.dp)) {
                                 Text("#$kw", color = Color(0xFFAEB2C7), fontSize = 11.sp)
                             }
                         }
@@ -205,7 +201,7 @@ fun SearchScreen(
                                     Text(sort, color = Accent, fontSize = 12.sp)
                                 }
                                 DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = Color(0xFF151515)) {
-                                    for (s in listOf("Terbaru", "Score", "A-Z")) DropdownMenuItem(text = { Text(s, color = Color.White) }, onClick = { sort = s; expanded = false })
+                                    for (s in listOf("Terbaru", "Score", "A-Z")) DropdownMenuItem(text = { Text(s, color = Color.White) }, onClick = { vm.setSort(s); expanded = false })
                                 }
                             }
                         }
@@ -215,7 +211,7 @@ fun SearchScreen(
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     for (chip in listOf("Semua", "Ongoing", "Completed", "Movie")) {
                                         val isActive = chip == statusFilter
-                                        Box(Modifier.clip(RoundedCornerShape(50)).background(if (isActive) Accent else GlassBg).border(1.dp, if (isActive) Accent else GlassBorder, RoundedCornerShape(50)).clickable { statusFilter = chip }.padding(horizontal = 12.dp, vertical = 7.dp)) {
+                                        Box(Modifier.clip(RoundedCornerShape(50)).background(if (isActive) Accent else GlassBg).border(1.dp, if (isActive) Accent else GlassBorder, RoundedCornerShape(50)).clickable { vm.setStatusFilter(chip) }.padding(horizontal = 12.dp, vertical = 7.dp)) {
                                             Text(chip, color = if (isActive) Color(0xFF050505) else Color(0xFFB8B8B8), fontSize = 11.sp, fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal)
                                         }
                                     }
@@ -230,7 +226,7 @@ fun SearchScreen(
                 }
                 else -> {
                     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(20.dp)).background(GlassBg).border(1.dp, GlassBorder, RoundedCornerShape(20.dp)).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        EmptyState(title = "Tidak ditemukan", subtitle = "Tidak ada anime untuk \"${vm.query.collectAsState().value}\"", actionText = "Hapus Filter", onAction = { input = ""; vm.clear(); hasSearched = false })
+                        EmptyState(title = "Tidak ditemukan", subtitle = "Tidak ada anime untuk \"${vm.query.collectAsState().value}\"", actionText = "Hapus Filter", onAction = { vm.clear() })
                     }
                 }
             }

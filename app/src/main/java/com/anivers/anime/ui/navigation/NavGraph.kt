@@ -33,7 +33,7 @@ object Routes {
     fun decodeArg(value: String): String = value.replace(SLASH, "/")
 
     private fun pathArg(value: String): String =
-        value.trim().replace('/', SLASH).replace('\\', SLASH).take(200).ifEmpty { "unknown" }
+        value.trim().replace("/", SLASH).replace("\\", SLASH).take(200).ifEmpty { "unknown" }
 
     fun explore(type: String? = null) = if (type != null) "explore?type=$type" else "explore"
     fun search(q: String) = "search?q=${java.net.URLEncoder.encode(q, "UTF-8")}"

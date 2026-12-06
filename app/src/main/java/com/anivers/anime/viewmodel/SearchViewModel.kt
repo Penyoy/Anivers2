@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class SearchViewModel(private val repo: AnimeRepository = AnimeRepository()) : ViewModel() {
+    private val _input = MutableStateFlow("")
+    val input: StateFlow<String> = _input
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query
     private val _results = MutableStateFlow<List<Anime>>(emptyList())
@@ -21,6 +23,13 @@ class SearchViewModel(private val repo: AnimeRepository = AnimeRepository()) : V
     val preview: StateFlow<List<Anime>> = _preview
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
+    private val _hasSearched = MutableStateFlow(false)
+    val hasSearched: StateFlow<Boolean> = _hasSearched
+    private val _sort = MutableStateFlow("Terbaru")
+    val sort: StateFlow<String> = _sort
+    private val _statusFilter = MutableStateFlow("Semua")
+    val statusFilter: StateFlow<String> = _statusFilter
+
     private var debounce: Job? = null
     private var lastPreview: String = ""
 
@@ -28,12 +37,24 @@ class SearchViewModel(private val repo: AnimeRepository = AnimeRepository()) : V
     private fun normalize(input: String): String =
         input.trim().replace(Regex("[\\u0000-\\u001F<>]"), "").take(80)
 
-    fun setQuery(q: String) { _query.value = normalize(q) }
+    fun updateInput(value: String) { _input.value = normalize(value) }
+    fun setHasSearched(value: Boolean) { _hasSearched.value = value }
+    fun setSort(value: String) { _sort.value = value }
+    fun setStatusFilter(value: String) { _statusFilter.value = value }
+
+    /** Restore state when returning from a detail screen. Never overwrite a typed query. */
+    fun restore(initialQuery: String) {
+        if (initialQuery.isBlank() || _input.value.isNotBlank()) return
+        _input.value = normalize(initialQuery)
+        search(initialQuery)
+    }
 
     fun search(raw: String) {
         val q = normalize(raw)
         if (q.length < 2) return
+        _input.value = q
         _query.value = q
+        _hasSearched.value = true
         debounce?.cancel()
         viewModelScope.launch {
             _loading.value = true
@@ -69,10 +90,14 @@ class SearchViewModel(private val repo: AnimeRepository = AnimeRepository()) : V
 
     fun clear() {
         debounce?.cancel()
+        _input.value = ""
         _query.value = ""
         _results.value = emptyList()
         _preview.value = emptyList()
         _error.value = null
+        _hasSearched.value = false
+        _sort.value = "Terbaru"
+        _statusFilter.value = "Semua"
         lastPreview = ""
     }
 }

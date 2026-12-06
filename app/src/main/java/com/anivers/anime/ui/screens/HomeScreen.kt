@@ -52,7 +52,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.matchParentSize
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -564,7 +563,7 @@ private fun GenreExplorer(onGenreClick: (String) -> Unit) {
                     .clickable { onGenreClick(slug) }
                     .padding(12.dp)
             ) {
-                CornerGlints(Modifier.matchParentSize().clip(RoundedCornerShape(18.dp)), radius = 22f)
+                CornerGlints(Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)), radius = 22f)
                 Text(label, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 Box(
                     Modifier.align(Alignment.BottomStart).width(28.dp).height(2.dp)

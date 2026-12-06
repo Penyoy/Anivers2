@@ -47,7 +47,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.layout.matchParentSize
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -221,13 +220,13 @@ fun LiquidGlassSurface(
         )
         // inner body
         Box(
-            Modifier.matchParentSize().padding(1.dp).clip(shape).background(
+            Modifier.fillMaxSize().padding(1.dp).clip(shape).background(
                 Brush.linearGradient(
                     listOf(Color(0x141414), Color(0x0B0B0B), Color(0x111111))
                 )
             )
         )
-        CornerGlints(Modifier.matchParentSize())
+        CornerGlints(Modifier.fillMaxSize())
         content()
     }
 }

@@ -25,10 +25,15 @@ object Routes {
     const val JADWAL = "jadwal"
     const val AUTH = "auth"
 
-    // Slugs may contain '/', which breaks path navigation and causes a crash.
-    // Strip path separators before building any route.
+    // Slugs may contain '/' (very common for -sub-indo entries). A literal '/'
+    // breaks path navigation, so encode it with a reversible sentinel. We must
+    // NOT drop it: upstream keys those slugs with a trailing slash.
+    private const val SLASH = "__sl__"
+
+    fun decodeArg(value: String): String = value.replace(SLASH, "/")
+
     private fun pathArg(value: String): String =
-        value.trim().replace('/', '_').replace('\\', '_').take(200).ifEmpty { "unknown" }
+        value.trim().replace('/', SLASH).replace('\\', SLASH).take(200).ifEmpty { "unknown" }
 
     fun explore(type: String? = null) = if (type != null) "explore?type=$type" else "explore"
     fun search(q: String) = "search?q=${java.net.URLEncoder.encode(q, "UTF-8")}"
@@ -108,14 +113,14 @@ fun AppNavGraph(navController: NavHostController) {
             route = Routes.GENRE,
             arguments = listOf(navArgument("slug") { type = NavType.StringType })
         ) { backStack ->
-            val slug = backStack.arguments?.getString("slug") ?: ""
+            val slug = Routes.decodeArg(backStack.arguments?.getString("slug") ?: "")
             GenreScreen(slug = slug, onAnimeClick = { s -> navController.navigate(Routes.detail(s)) }, onBack = { navController.popBackStack() })
         }
         composable(
             route = Routes.DETAIL,
             arguments = listOf(navArgument("slug") { type = NavType.StringType })
         ) { backStack ->
-            val slug = backStack.arguments?.getString("slug") ?: ""
+            val slug = Routes.decodeArg(backStack.arguments?.getString("slug") ?: "")
             DetailScreen(
                 slug = slug,
                 onEpisodeClick = { seriesUrl, epUrl -> navController.navigate(Routes.watch(seriesUrl, epUrl)) },
@@ -130,8 +135,8 @@ fun AppNavGraph(navController: NavHostController) {
                 navArgument("episode") { type = NavType.StringType }
             )
         ) { backStack ->
-            val seriesUrl = backStack.arguments?.getString("seriesUrl") ?: ""
-            val episode = backStack.arguments?.getString("episode") ?: ""
+            val seriesUrl = Routes.decodeArg(backStack.arguments?.getString("seriesUrl") ?: "")
+            val episode = Routes.decodeArg(backStack.arguments?.getString("episode") ?: "")
             WatchScreen(
                 seriesUrl = seriesUrl,
                 episode = episode,

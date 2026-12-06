@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -97,6 +98,8 @@ fun AnimeCard(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(80.dp)
                     .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xD9050505))))
             )
+            // glass refraction at the poster corners
+            CornerGlints(Modifier.matchParentSize().clip(RoundedCornerShape(16.dp)), radius = 26f)
 
             if (anime.lastch.isNotBlank()) {
                 Box(

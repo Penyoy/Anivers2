@@ -78,13 +78,8 @@ fun BottomBar(navController: NavController) {
         modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
-                .background(SurfacePanel.copy(alpha = 0.96f))
-                .border(1.dp, Hairline, RoundedCornerShape(22.dp))
-        ) {
+        LiquidGlassSurface(Modifier.fillMaxWidth(), corner = 22.dp) {
+        Column {
             // neutral illuminated edge with a trace of green at the centre
             Box(
                 Modifier.fillMaxWidth().height(1.dp).background(
@@ -131,6 +126,7 @@ fun BottomBar(navController: NavController) {
                     )
                 }
             }
+        }
         }
     }
 }

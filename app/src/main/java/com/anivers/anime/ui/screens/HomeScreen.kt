@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -68,7 +69,9 @@ import com.anivers.anime.ui.components.AnimeCard
 import com.anivers.anime.ui.components.CinematicDivider
 import com.anivers.anime.ui.components.EmptyState
 import com.anivers.anime.ui.components.ErrorState
+import com.anivers.anime.ui.components.CornerGlints
 import com.anivers.anime.ui.components.GlassBackground
+import com.anivers.anime.ui.components.LiquidGlassSurface
 import com.anivers.anime.ui.components.SectionHeaderGlass
 import com.anivers.anime.ui.components.ShimmerGridPlaceholder
 import com.anivers.anime.ui.theme.Accent
@@ -184,14 +187,12 @@ fun HomeScreen(
                     }
                 }
 
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(Color(0x0A000000))
-                        .border(1.dp, Hairline, RoundedCornerShape(50))
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                LiquidGlassSurface(modifier = Modifier, corner = 50.dp) {
+                    Row(
+                        Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
                         // tiny status indicator - one of the few green pixels in the app
                         Box(Modifier.size(5.dp).clip(CircleShape).background(SignalGreen))
                         Text(
@@ -205,16 +206,13 @@ fun HomeScreen(
 
                 Spacer(Modifier.weight(1f))
 
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(Color(0x0A000000))
-                        .border(1.dp, Hairline, CircleShape)
-                        .clickable { onNavigateSearch() },
-                    contentAlignment = Alignment.Center
+                LiquidGlassSurface(
+                    modifier = Modifier.size(40.dp).clickable { onNavigateSearch() },
+                    corner = 50.dp
                 ) {
-                    Icon(Icons.Filled.Search, contentDescription = "Cari anime", tint = TextPrimary, modifier = Modifier.size(19.dp))
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Filled.Search, contentDescription = "Cari anime", tint = TextPrimary, modifier = Modifier.size(19.dp))
+                    }
                 }
             }
             CinematicDivider()
@@ -566,6 +564,7 @@ private fun GenreExplorer(onGenreClick: (String) -> Unit) {
                     .clickable { onGenreClick(slug) }
                     .padding(12.dp)
             ) {
+                CornerGlints(Modifier.matchParentSize().clip(RoundedCornerShape(18.dp)), radius = 22f)
                 Text(label, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 Box(
                     Modifier.align(Alignment.BottomStart).width(28.dp).height(2.dp)

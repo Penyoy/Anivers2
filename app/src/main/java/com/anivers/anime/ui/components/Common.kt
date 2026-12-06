@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -104,6 +105,21 @@ fun GlassBackground(modifier: Modifier = Modifier, content: @Composable BoxScope
                     radius = span * 0.62f
                 )
             )
+            // faint light caught in the lower corners
+            drawRect(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0x06FFFFFF), Color.Transparent),
+                    center = Offset(-w * 0.06f, h * 1.04f),
+                    radius = span * 0.5f
+                )
+            )
+            drawRect(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0x05FFFFFF), Color.Transparent),
+                    center = Offset(w * 1.06f, -h * 0.04f),
+                    radius = span * 0.45f
+                )
+            )
             // vignette keeps the majority of the canvas almost black
             drawRect(
                 brush = Brush.radialGradient(
@@ -147,6 +163,75 @@ fun CinematicDivider(modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * Thin light caught at every rounded corner of a glass surface. Very low
+ * alpha and a small radius - it reads as refraction, not a neon outline.
+ */
+@Composable
+fun CornerGlints(
+    modifier: Modifier = Modifier,
+    color: Color = Color(0x12FFFFFF),
+    radius: Float = 30f
+) {
+    Canvas(modifier = modifier) {
+        val corners = listOf(
+            Offset(0f, 0f),
+            Offset(size.width, 0f),
+            Offset(0f, size.height),
+            Offset(size.width, size.height)
+        )
+        for (point in corners) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(color, Color.Transparent),
+                    center = point,
+                    radius = radius
+                ),
+                center = point,
+                radius = radius
+            )
+        }
+    }
+}
+
+/**
+ * Liquid-glass panel: gradient edge highlight, translucent body and subtle
+ * corner refraction. Reused by cards, chips and bars so the finish is
+ * consistent across the app.
+ */
+@Composable
+fun LiquidGlassSurface(
+    modifier: Modifier = Modifier,
+    corner: Dp = 20.dp,
+    content: @Composable BoxScope.() -> Unit
+) {
+    val shape = RoundedCornerShape(corner)
+    Box(
+        modifier
+            .shadow(14.dp, shape, ambientColor = Color(0x0AFFFFFF), spotColor = Color(0x33000000))
+            .clip(shape)
+    ) {
+        // gradient edge - brighter at top-left, dimmer at bottom-right
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.linearGradient(
+                    listOf(Color(0x2EFFFFFF), Color(0x0AFFFFFF), Color(0x1F000000), Color(0x24FFFFFF))
+                )
+            )
+        )
+        // inner body
+        Box(
+            Modifier.matchParentSize().padding(1.dp).clip(shape).background(
+                Brush.linearGradient(
+                    listOf(Color(0x141414), Color(0x0B0B0B), Color(0x111111))
+                )
+            )
+        )
+        CornerGlints(Modifier.matchParentSize())
+        content()
+    }
+}
+
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
@@ -156,15 +241,9 @@ fun GlassCard(
     blurEnabled: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(corner)
-    Column(
-        modifier = modifier
-            .clip(shape)
-            .background(bgColor)
-            .border(BorderStroke(1.dp, borderColor), shape)
-            .padding(14.dp),
-        content = content
-    )
+    LiquidGlassSurface(modifier = modifier, corner = corner) {
+        Column(Modifier.padding(14.dp), content = content)
+    }
 }
 
 @Composable
@@ -175,14 +254,7 @@ fun GlassSurface(
     borderColor: Color = Hairline,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(corner)
-    Box(
-        modifier = modifier
-            .clip(shape)
-            .background(bgColor)
-            .border(BorderStroke(1.dp, borderColor), shape),
-        content = content
-    )
+    LiquidGlassSurface(modifier = modifier, corner = corner, content = content)
 }
 
 @Composable
@@ -376,17 +448,19 @@ fun EmptyState(
     actionText: String? = null,
     onAction: (() -> Unit)? = null
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(24.dp).clip(RoundedCornerShape(20.dp)).background(SurfacePanel).border(1.dp, Hairline, RoundedCornerShape(20.dp)).padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Box(modifier = Modifier.size(64.dp).clip(CircleShape).background(Color(0x0AFFFFFF)), contentAlignment = Alignment.Center) { icon() }
-        Text(title, color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-        Text(subtitle, color = TextMuted, fontSize = 12.sp, textAlign = TextAlign.Center, lineHeight = 16.sp)
-        if (actionText != null && onAction != null) {
-            Spacer(Modifier.height(4.dp))
-            GlassButton(text = actionText, onClick = onAction)
+    GlassSurface(modifier = Modifier.fillMaxWidth().padding(24.dp), corner = 20.dp) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Box(modifier = Modifier.size(64.dp).clip(CircleShape).background(Color(0x0AFFFFFF)), contentAlignment = Alignment.Center) { icon() }
+            Text(title, color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text(subtitle, color = TextMuted, fontSize = 12.sp, textAlign = TextAlign.Center, lineHeight = 16.sp)
+            if (actionText != null && onAction != null) {
+                Spacer(Modifier.height(4.dp))
+                GlassButton(text = actionText, onClick = onAction)
+            }
         }
     }
 }

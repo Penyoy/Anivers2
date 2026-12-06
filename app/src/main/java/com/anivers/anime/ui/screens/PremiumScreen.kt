@@ -43,6 +43,7 @@ import com.anivers.anime.data.local.SettingsStore
 import com.anivers.anime.data.repository.PremiumRepository
 import com.anivers.anime.ui.components.GlassBackground
 import com.anivers.anime.ui.components.GlassTopBar
+import com.anivers.anime.ui.components.LiquidGlassSurface
 import com.anivers.anime.ui.theme.Accent
 import com.anivers.anime.ui.theme.GlassBg
 import com.anivers.anime.ui.theme.GlassBorder
@@ -79,32 +80,32 @@ fun PremiumScreen(onBack: () -> Unit) {
 
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (isAdmin) {
-                    Column(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-                            .background(SurfacePanel).border(1.dp, Hairline, RoundedCornerShape(20.dp))
-                            .padding(20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = Accent, modifier = Modifier.size(32.dp))
-                        Text("Akses Admin Aktif", color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        Text(
-                            "Akun ${Constants.ADMIN_EMAIL} memiliki akses premium permanen. Pembayaran tidak diperlukan.",
-                            color = TextSecondary, fontSize = 12.sp, textAlign = TextAlign.Center
-                        )
+                    LiquidGlassSurface(Modifier.fillMaxWidth(), corner = 20.dp) {
+                        Column(
+                            Modifier.padding(20.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = Accent, modifier = Modifier.size(32.dp))
+                            Text("Akses Admin Aktif", color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text(
+                                "Akun ${Constants.ADMIN_EMAIL} memiliki akses premium permanen. Pembayaran tidak diperlukan.",
+                                color = TextSecondary, fontSize = 12.sp, textAlign = TextAlign.Center
+                            )
+                        }
                     }
                 } else {
                     if (settings.isPremium) {
-                        Column(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-                                .background(SurfacePanel).border(1.dp, Hairline, RoundedCornerShape(20.dp))
-                                .padding(20.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = Accent, modifier = Modifier.size(28.dp))
-                            Text("Premium aktif", color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                            Text("Semua anime terbuka tanpa kunci", color = TextSecondary, fontSize = 12.sp)
+                        LiquidGlassSurface(Modifier.fillMaxWidth(), corner = 20.dp) {
+                            Column(
+                                Modifier.padding(20.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = Accent, modifier = Modifier.size(28.dp))
+                                Text("Premium aktif", color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                Text("Semua anime terbuka tanpa kunci", color = TextSecondary, fontSize = 12.sp)
+                            }
                         }
                     }
 

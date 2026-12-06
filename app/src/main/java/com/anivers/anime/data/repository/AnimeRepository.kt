@@ -118,7 +118,7 @@ class AnimeRepository(
                 try {
                     android.util.Log.d("ANIVERS_API", "getSeries try slug=$c orig=$slug")
                     val body = createSeriesBody(c)
-                    val respBody = api.getSeriesRaw(c.trimEnd('/'), body)
+                    val respBody = api.getSeriesRaw(c, body)
                     val raw = respBody.string()
                     android.util.Log.d("ANIVERS_API", "getSeries raw for $c: ${raw.take(200)}")
                     if (raw.trim().equals("false", ignoreCase = true) || raw.trim().isEmpty()) {
@@ -188,7 +188,7 @@ class AnimeRepository(
                         try {
                             android.util.Log.d("ANIVERS_API", "getSeries fallback retry ${best.judul} url=$v for $slug")
                             val body = createSeriesBody(v)
-                            val raw2 = api.getSeriesRaw(v.trimEnd('/'), body).string()
+                            val raw2 = api.getSeriesRaw(v, body).string()
                             if (raw2.trim().equals("false", ignoreCase = true)) continue
                             val el2 = parseRawSeries(raw2)
                             val parsed2 = parseSeriesDetail(el2)
@@ -212,7 +212,7 @@ class AnimeRepository(
         try {
             val first = cleans.first()
             val body = createSeriesBody(first)
-            val raw = api.getSeriesRaw(first.trimEnd('/'), body).string()
+            val raw = api.getSeriesRaw(first, body).string()
             android.util.Log.e("ANIVERS_SERIES_RAW", "raw for $first: ${raw.take(400)}")
         } catch (_: Exception) {}
         null
@@ -233,7 +233,15 @@ class AnimeRepository(
                 "episode" to if (epNum == "movie") "1" else epNum,
                 "token" to com.anivers.anime.utils.Constants.EPISODE_TOKEN
             )
-            api.getEpisodeData(cleanPost, body)
+            // Upstream keys many -sub-indo slugs WITH a trailing slash in the
+            // query `url`. Body post_id stays trimmed (verified against API).
+            val queries = listOf(cleanPost, "$cleanPost/").distinct()
+            var last = api.getEpisodeData(queries.first(), body)
+            for (query in queries.drop(1)) {
+                if (!last.data.isNullOrEmpty()) break
+                last = api.getEpisodeData(query, body)
+            }
+            last
         } catch (e: Exception) {
             android.util.Log.e("ANIVERS_API", "getEpisodeData failed post=$postUrl series=$seriesUrl", e)
             throw e

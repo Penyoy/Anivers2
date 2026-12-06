@@ -375,6 +375,21 @@ class AnimeRepository(
         return emptyList()
     }
 
+    /**
+     * Upstream answers a wrong slug with a placeholder object:
+     * {"data":[{"id":0,"judul":null,...}]}. Treating that as a valid detail
+     * stops the candidate loop before it ever tries the trailing-slash slug.
+     */
+    private fun validSeriesDetail(element: JsonElement): SeriesDetail? {
+        val detail = gson.fromJson(element, SeriesDetail::class.java) ?: return null
+        val id = detail.id ?: 0L
+        if (id <= 0L || detail.judul.isNullOrBlank()) {
+            android.util.Log.w("ANIVERS_API", "placeholder detail rejected id=$id judul=${detail.judul}")
+            return null
+        }
+        return detail
+    }
+
     private fun parseSeriesDetail(element: JsonElement): SeriesDetail? {
         return try {
             if (element == null || element.isJsonNull) return null
@@ -402,19 +417,19 @@ class AnimeRepository(
                     if (d.isJsonArray && d.asJsonArray.size() > 0) {
                         val first = d.asJsonArray[0]
                         if (first.isJsonPrimitive) return null
-                        return gson.fromJson(first, SeriesDetail::class.java)
+                        return validSeriesDetail(first)
                     }
-                    if (d.isJsonObject) return gson.fromJson(d, SeriesDetail::class.java)
+                    if (d.isJsonObject) return validSeriesDetail(d)
                 } else {
                     // langsung object series tanpa wrapper data (beberapa mirror)
                     if (obj.has("judul") || obj.has("cover") || obj.has("chapter")) {
-                        return gson.fromJson(obj, SeriesDetail::class.java)
+                        return validSeriesDetail(obj)
                     }
                 }
             }
             if (element.isJsonArray && element.asJsonArray.size() > 0) {
                 val first = element.asJsonArray[0]
-                if (first.isJsonObject) return gson.fromJson(first, SeriesDetail::class.java)
+                if (first.isJsonObject) return validSeriesDetail(first)
             }
             android.util.Log.w("ANIVERS_API", "parseSeriesDetail unhandled shape: ${element.toString().take(200)}")
             null
